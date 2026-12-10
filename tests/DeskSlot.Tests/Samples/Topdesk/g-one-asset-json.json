@@ -1,0 +1,275 @@
+{
+  "settings": {
+    "algemeen.bedragprefix": "algemeen.bedragprefix-1",
+    "algemeen.bedragpostfix": "algemeen.bedragpostfix-1",
+    "dateFormat": "dateFormat-1",
+    "groupingDelimiter": "groupingDelimiter-1",
+    "timeFormat": "timeFormat-1",
+    "serverTimeZone": "serverTimeZone-1",
+    "decimalDelimiter": "decimalDelimiter-1"
+  },
+  "metadata": {
+    "templateId": "00000000-0000-4000-8000-000000000040",
+    "templateName": "templateName-1",
+    "archived": false,
+    "template": {
+      "tabs": [
+        {
+          "resourceKey": "resourceKey-1",
+          "columns": [
+            {
+              "size": "size-1",
+              "widgets": [
+                {
+                  "widgetType": "widgetType-1",
+                  "title": "title-1",
+                  "resourceKey": "resourceKey-1"
+                },
+                {
+                  "widgetType": "widgetType-2",
+                  "title": "title-2",
+                  "resourceKey": "resourceKey-2",
+                  "fields": [
+                    {
+                      "$ref": "$ref-1"
+                    },
+                    {
+                      "$ref": "$ref-2"
+                    },
+                    {
+                      "$ref": "$ref-3"
+                    },
+                    {
+                      "$ref": "$ref-4"
+                    },
+                    {
+                      "$ref": "$ref-5"
+                    },
+                    {
+                      "$ref": "$ref-6"
+                    },
+                    {
+                      "$ref": "$ref-7"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "size": "size-1",
+              "widgets": [
+                {
+                  "widgetType": "widgetType-3",
+                  "title": null,
+                  "resourceKey": "resourceKey-3"
+                },
+                {
+                  "widgetType": "widgetType-4",
+                  "title": null,
+                  "resourceKey": "resourceKey-4"
+                },
+                {
+                  "widgetType": "widgetType-5",
+                  "title": null,
+                  "resourceKey": "resourceKey-5"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "required": [],
+      "summary": [
+        "summary-1"
+      ],
+      "capabilities": {
+        "providedCapabilities": []
+      }
+    },
+    "resourceCategory": "resourceCategory-1",
+    "icon": {
+      "id": "id-1",
+      "name": "name-5",
+      "url16": "url16-1",
+      "url32": "url32-1"
+    },
+    "autoNumbering": {
+      "enabled": false,
+      "prefix": null,
+      "minLength": 0,
+      "startIndex": 1
+    },
+    "settings": {
+      "visibleOnSSP": true
+    },
+    "functionalities": [
+      {
+        "name": "name-6",
+        "parameters": {}
+      }
+    ],
+    "@etag": "2026-02-05T15:13:53.214"
+  },
+  "data": {
+    "@etag": "2026-02-05T15:15:14.704",
+    "unid": "00000000-0000-4000-8000-000000000047",
+    "notes": "",
+    "type_id": "00000000-0000-4000-8000-000000000040",
+    "specification": "",
+    "@@summary": "",
+    "@statusLocked": false,
+    "@status": "OPERATIONAL",
+    "archived": false,
+    "modificationDate": "2026-02-05T15:15:14.704",
+    "example-make": "00000000-0000-4000-8000-000000000048",
+    "supplier": "00000000-0000-4000-8000-000000000049",
+    "name": "name-4",
+    "example-type": "00000000-0000-4000-8000-000000000050",
+    "status": "00000000-0000-4000-8000-000000000051"
+  },
+  "fields": {
+    "name": {
+      "fieldName": "fieldName-1",
+      "displayName": "displayName-1",
+      "properties": {
+        "multilineSupport": false,
+        "maxLength": 60
+      },
+      "fieldType": "fieldType-4",
+      "valueType": "valueType-1",
+      "sortable": true,
+      "maxLength": 60,
+      "frontendProperties": {}
+    },
+    "specification": {
+      "fieldName": "fieldName-4",
+      "displayName": "displayName-4",
+      "properties": {
+        "multilineSupport": false,
+        "maxLength": 60
+      },
+      "fieldType": "fieldType-4",
+      "valueType": "valueType-1",
+      "sortable": false,
+      "maxLength": 60,
+      "frontendProperties": {},
+      "@etag": "2026-10-20T08:24:10.282"
+    },
+    "example-make": {
+      "fieldName": "fieldName-5",
+      "displayName": "displayName-5",
+      "properties": {
+        "ownOptions": true,
+        "usersCanAddOptions": true,
+        "url": "url-1",
+        "saveUrl": "saveUrl-1",
+        "unid": null,
+        "templateId": "00000000-0000-4000-8000-000000000052",
+        "dataset": "00000000-0000-4000-8000-000000000052"
+      },
+      "fieldType": "fieldType-5",
+      "valueType": "valueType-4",
+      "sortable": false,
+      "frontendProperties": {
+        "templateid": "00000000-0000-4000-8000-000000000052",
+        "dataset": "00000000-0000-4000-8000-000000000052"
+      },
+      "@etag": "2026-02-05T14:57:25.536"
+    },
+    "example-type": {
+      "fieldName": "fieldName-6",
+      "displayName": "displayName-6",
+      "properties": {
+        "ownOptions": true,
+        "usersCanAddOptions": true,
+        "url": "url-2",
+        "saveUrl": "saveUrl-2",
+        "unid": null,
+        "templateId": "00000000-0000-4000-8000-000000000053",
+        "dataset": "00000000-0000-4000-8000-000000000053"
+      },
+      "fieldType": "fieldType-5",
+      "valueType": "valueType-4",
+      "sortable": false,
+      "frontendProperties": {
+        "templateid": "00000000-0000-4000-8000-000000000053",
+        "dataset": "00000000-0000-4000-8000-000000000053"
+      },
+      "@etag": "2026-02-05T14:57:18.666"
+    },
+    "supplier": {
+      "fieldName": "fieldName-9",
+      "displayName": "displayName-9",
+      "properties": {
+        "ownOptions": false,
+        "usersCanAddOptions": false,
+        "url": "url-3",
+        "saveUrl": null,
+        "unid": null,
+        "templateId": null,
+        "dataset": "dataset-1"
+      },
+      "fieldType": "fieldType-5",
+      "valueType": "valueType-4",
+      "sortable": false,
+      "frontendProperties": {
+        "templateid": null,
+        "dataset": "dataset-1"
+      },
+      "@etag": "2026-08-08T08:23:23.871"
+    },
+    "status": {
+      "fieldName": "fieldName-10",
+      "displayName": "displayName-10",
+      "properties": {
+        "ownOptions": true,
+        "usersCanAddOptions": false,
+        "url": "url-4",
+        "saveUrl": "saveUrl-3",
+        "unid": null,
+        "templateId": "00000000-0000-4000-8000-000000000054",
+        "dataset": "00000000-0000-4000-8000-000000000054"
+      },
+      "fieldType": "fieldType-5",
+      "valueType": "valueType-4",
+      "sortable": false,
+      "frontendProperties": {
+        "templateid": "00000000-0000-4000-8000-000000000054",
+        "dataset": "00000000-0000-4000-8000-000000000054"
+      },
+      "@etag": "2026-08-07T17:30:15.612"
+    },
+    "notes": {
+      "fieldName": "fieldName-11",
+      "displayName": "displayName-11",
+      "properties": {
+        "multilineSupport": true,
+        "maxLength": 50000
+      },
+      "fieldType": "fieldType-4",
+      "valueType": "valueType-1",
+      "sortable": false,
+      "maxLength": 50000,
+      "frontendProperties": {},
+      "@etag": "2026-10-06T12:21:46.355"
+    }
+  },
+  "functionalities": [
+    {
+      "name": "name-7",
+      "parameters": {}
+    },
+    {
+      "name": "name-8",
+      "parameters": {}
+    },
+    {
+      "name": "name-3",
+      "parameters": {}
+    },
+    {
+      "name": "name-9",
+      "parameters": {}
+    }
+  ]
+}

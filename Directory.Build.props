@@ -1,0 +1,19 @@
+<Project>
+  <!-- Shared settings for all projects (also tools/MakePdf). The app targets .NET 10; EF Core 10 belongs to it. -->
+  <PropertyGroup>
+    <!-- The version of the app: semantic MAJOR.MINOR.PATCH, 0.x.y until the app is in use. The only place;
+         Publish-DeskSlot.ps1, New-Release.ps1 and the tab Instellingen read it from here or from the built files.
+         Raise it only for a release: Claude Code proposes the number, the user decides. -->
+    <Version>0.2.0</Version>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Exact EF Core version, used by DeskSlot.Data. Change it on purpose only (see docs/ONDERHOUD-EN-BEVEILIGING.md). -->
+    <EfCoreVersion>10.0.16</EfCoreVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <!-- Reproducible builds: every project gets a packages.lock.json with the exact versions, kept in Git. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- The server runtime, so the lock files also cover dotnet publish -r win-x64 (otherwise locked mode fails there). -->
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+</Project>

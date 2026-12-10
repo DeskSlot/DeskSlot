@@ -1,0 +1,46 @@
+{
+  "dataSet": [
+    {
+      "@etag": "2026-09-25T11:40:25.250",
+      "archived": false,
+      "unid": "00000000-0000-4000-8000-000000000061",
+      "modificationDate": "2026-09-25T11:40:25.250",
+      "type_id": "00000000-0000-4000-8000-000000000015",
+      "@type": { "name": "Laptop", "icon": "laptop" },
+      "name": "W21001",
+      "purchase-date": "2020-12-31T23:00:00.000",
+      "@@summary": "",
+      "@statusLocked": false,
+      "@status": "OPERATIONAL"
+    },
+    {
+      "@etag": "2026-09-25T11:40:25.250",
+      "archived": false,
+      "unid": "00000000-0000-4000-8000-000000000062",
+      "modificationDate": "2026-09-25T11:40:25.250",
+      "type_id": "00000000-0000-4000-8000-000000000031",
+      "@type": { "name": "Smartphone", "icon": "mobile_phone" },
+      "name": "G22002",
+      "purchase-date": "2022-06-30T22:00:00.000",
+      "@@summary": "",
+      "@statusLocked": false,
+      "@status": "OPERATIONAL"
+    },
+    {
+      "@etag": "2026-09-25T11:40:25.250",
+      "archived": false,
+      "unid": "00000000-0000-4000-8000-000000000063",
+      "modificationDate": "2026-09-25T11:40:25.250",
+      "@type": { "name": "Laptop", "icon": "laptop" },
+      "name": "W19003",
+      "purchase-date": "",
+      "@@summary": "",
+      "@statusLocked": false,
+      "@status": "OPERATIONAL"
+    }
+  ],
+  "templates": [
+    { "id": "00000000-0000-4000-8000-000000000015", "text": "Laptop" },
+    { "id": "00000000-0000-4000-8000-000000000031", "text": "Smartphone" }
+  ]
+}

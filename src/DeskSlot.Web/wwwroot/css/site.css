@@ -1,0 +1,289 @@
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 var(--font)}
+header{background:var(--btn);color:var(--onbtn);padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mark{width:34px;height:34px;border-radius:6px;background:var(--markbg);color:var(--mark);font-weight:700;display:grid;place-items:center;font-size:20px}
+header b{font-size:20px}
+.demo{margin-left:auto;font-size:13px;background:var(--badgebg);padding:3px 10px;border-radius:12px}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:26px;line-height:1.25;margin:8px 0 6px;color:var(--pri)}
+p.lead{margin:0 0 20px;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.tile{background:var(--card);border:2px solid var(--bd);border-radius:var(--radius);padding:18px;text-align:left;cursor:pointer;color:var(--tx);font:inherit}
+.tile:hover{border-color:var(--pri)}
+.tile .pic{height:84px;border-radius:8px;background:var(--tint);display:grid;place-items:center;margin-bottom:12px;color:var(--pri)}
+.tile strong{display:block;font-size:18px}
+.tile span{color:var(--mut);font-size:14px}
+button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:8px 0}
+.nav strong{font-size:19px;text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dh{font-size:13px;color:var(--mut);text-align:center;font-weight:600}
+.d{aspect-ratio:1.15;border-radius:8px;display:grid;place-items:center;font-size:18px;font-weight:600;border:2px solid transparent}
+.d.on{background:var(--grbg);color:var(--gr);border-color:var(--gr);cursor:pointer;font-family:inherit}
+.d.on:hover{background:var(--gr);color:var(--card)}
+.d.off{background:var(--offbg);color:var(--mut)}
+.d.empty{visibility:hidden}
+.legend{display:flex;gap:18px;margin-top:14px;font-size:14px;color:var(--mut)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+/* the list of times: equal buttons in a grid that follows the width (phone 2 per row, pc 4), under the headings Ochtend and Middag */
+.slot-group{font-size:18px;margin:16px 0 4px;color:var(--tx)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:10px;margin:8px 0 14px}
+.slot{padding:12px 8px;border-radius:8px;border:2px solid var(--pri);background:var(--card);color:var(--pri);font:600 17px var(--font);cursor:pointer;text-align:center;white-space:nowrap}
+.slot:hover{background:var(--pri);color:var(--card)}
+.box{background:var(--card);border:2px solid var(--bd);border-radius:var(--radius);padding:20px;margin:14px 0}
+.logo-preview{display:block;max-width:240px;max-height:80px;background:var(--card);border:1px solid var(--bd);padding:4px}
+.box p{margin:6px 0}
+.box.ok{background:var(--grbg);border-color:var(--gr)}
+/* the countdown of the hold on the summary; the note is filled once, at one minute left */
+.hold-left{color:var(--mut);font-size:15px}
+.hold-note{font-weight:600;margin:0}
+.hold-note:empty{display:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{padding:12px 22px;border-radius:8px;border:2px solid var(--btn);background:var(--btn);color:var(--onbtn);font:600 16px var(--font);cursor:pointer}
+.btn.sec{background:transparent;color:var(--pri);border-color:var(--pri)}
+.btn:disabled{opacity:.4;cursor:default}
+.back{background:none;border:0;color:var(--pri);font:inherit;cursor:pointer;padding:4px 0;text-decoration:underline}
+.steps{font-size:14px;color:var(--mut);margin:0 0 6px}
+.note{background:var(--tint);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:15px}
+.msg{background:var(--errbg);color:var(--err);border:2px solid var(--err);border-radius:8px;padding:10px 14px;margin:10px 0}
+/* A panel that asks to type a text before a final action, and its button (colours from the tokens) */
+.btn.danger{background:var(--err);border-color:var(--err);color:var(--errbg)}
+.btn.danger:disabled{opacity:.5;cursor:not-allowed}
+/* the dialog of the app instead of the windows of the browser (BE3, js/dialog.js): as wide as the screen allows on a phone */
+dialog.app-dialog{box-sizing:border-box;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;margin:auto;padding:20px 22px;background:var(--card);color:var(--tx);border:2px solid var(--bd);border-radius:var(--radius);font:16px/1.5 var(--font)}
+dialog.app-dialog.danger{border-color:var(--err)}
+dialog.app-dialog::backdrop{background:var(--scrim)}
+dialog.app-dialog h2{margin:0 0 10px;font-size:20px;line-height:1.3}
+dialog.app-dialog p{margin:6px 0}
+dialog.app-dialog label{display:block;font-weight:600;margin:12px 0 4px}
+dialog.app-dialog input{box-sizing:border-box;width:100%}
+dialog.app-dialog .row{margin-top:16px;flex-wrap:wrap}
+.dialog-list{max-height:40vh;overflow:auto;margin:8px 0;padding-left:22px}
+.dialog-list li{margin:2px 0}
+/* admin */
+input,select{font:inherit;padding:8px 10px;border:2px solid var(--bd);border-bottom-color:var(--ctlbd);border-radius:8px;background:var(--card);color:var(--tx);max-width:100%}
+label{display:block;font-weight:600;margin:10px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px}
+/* rows of fields (label and control in one cell): controls line up at the bottom, also below a label of two lines */
+.grid,.acc-cond{align-items:end}
+/* time field (admin.js timeField): hour and minute side by side, always 24 hours; colours and focus as other selects */
+.time-field{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.time-field select{padding-left:6px;padding-right:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tab{padding:8px 16px;border-radius:8px;border:2px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;font:inherit}
+.tab.on{border-color:var(--pri);color:var(--pri);font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--bd);padding:6px;text-align:left;font-size:14px;vertical-align:middle}
+.warn{background:var(--warnbg);color:var(--warn);border:2px solid var(--warnbd);border-radius:8px;padding:10px 14px;margin:10px 0}
+/* icon picker */
+/* Every tile of the icon picker equally high, the icon at the same height and the label at the bottom */
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));grid-auto-rows:1fr;gap:8px;margin-top:8px}
+.icon-opt{position:relative;border:2px solid var(--bd);border-radius:8px;padding:8px 4px;text-align:center;cursor:pointer;color:var(--pri);background:var(--card);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.icon-opt span{color:var(--tx)}
+.icon-opt>svg,.icon-opt>#s-combo-mini{flex:none;height:36px}
+.icon-opt>span:last-child{margin-top:auto}
+.icon-opt.on{border-color:var(--pri);background:var(--tint)}
+.icon-opt:focus-within{outline:3px solid var(--pri);outline-offset:2px}
+.combo-label{display:block;font-weight:600;margin:10px 0 4px}
+.combo-preview{width:84px;height:84px;border-radius:8px;background:var(--tint);color:var(--pri);display:grid;place-items:center}
+.sr{position:absolute;opacity:0;width:1px;height:1px}
+textarea{font:inherit;padding:8px 10px;border:2px solid var(--bd);border-bottom-color:var(--ctlbd);border-radius:8px;background:var(--card);color:var(--tx);width:100%;max-width:100%;min-height:80px}
+details summary{cursor:pointer;font-weight:600;margin:8px 0}
+/* formatted start page text (user page, preview and editor) */
+.rich h2{font-size:19px;line-height:1.3;margin:4px 0 6px;color:var(--tx)}
+.rich p{margin:6px 0}
+.rich ul,.rich ol{margin:6px 0;padding-left:24px}
+.rich a{color:var(--pri)}
+.rich aside{background:var(--tint);padding:2px 14px;margin:0;font-size:15px}
+.rich :not(aside)+aside,.rich aside:first-child{margin-top:10px;padding-top:10px;border-top-left-radius:8px;border-top-right-radius:8px}
+.rich aside:has(+ :not(aside)),.rich aside:last-child{margin-bottom:10px;padding-bottom:10px;border-bottom-left-radius:8px;border-bottom-right-radius:8px}
+.rich>:first-child{margin-top:0}
+.rich>:last-child{margin-bottom:0}
+/* editor in admin (Quill without its own stylesheet; tokens only) */
+.editor{border:2px solid var(--bd);border-bottom-color:var(--ctlbd);border-radius:8px;background:var(--card)}
+.editor:focus-within{border-color:var(--pri)}
+.toolbar{display:flex;flex-wrap:wrap;gap:4px;padding:6px;border-bottom:1px solid var(--bd)}
+.toolbar button{font:inherit;font-size:14px;padding:4px 10px;border:2px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx);cursor:pointer}
+.toolbar button.ql-active{border-color:var(--pri);background:var(--tint);color:var(--pri);font-weight:700}
+.ql-editor{min-height:180px;padding:10px 14px;outline:none;white-space:pre-wrap;overflow-wrap:break-word}
+.ql-editor ol{padding-left:24px}
+.ql-editor li[data-list=bullet]{list-style-type:disc}
+.ql-editor li[data-list=ordered]{list-style-type:decimal}
+.ql-clipboard{position:absolute;left:-10000px;height:1px;overflow:hidden}
+.preview{border:2px dashed var(--bd);border-radius:8px;padding:12px 16px;margin-top:10px;background:var(--bg)}
+.hint{font-size:14px;color:var(--mut);margin:4px 0 8px}
+.mail-preview{display:block;width:100%;max-width:660px;height:560px;border:1px solid var(--bd);border-radius:8px;background:var(--card)}
+.rich.instr{margin:6px 0}
+/* layout helpers that used to be inline style attributes; the screens have none (CSP) */
+/* the frame of the admin: the menu on the left, the page on the right; the page keeps its width */
+.admin-main{max-width:980px}
+/* only with the menu (signed in): the full width; the login and password screens keep the width and margins of main */
+.admin-main.framed{max-width:none;margin:0;padding:0}
+/* no name in the header (not signed in): no empty label */
+.demo:empty{display:none}
+.admin-layout{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 62px)}
+.admin-side{background:var(--card);border-right:1px solid var(--bd);padding:16px 12px}
+.admin-content{max-width:980px;width:100%;padding:24px 28px 48px;box-sizing:border-box}
+/* From 900 pixels the menu stays in view while the page scrolls (the header scrolls away); a menu
+   higher than the screen scrolls by itself. The background and the border of the column come from the layout, so the
+   column still runs to the bottom of the page. The menu is the height of the screen minus the header (62 pixels, as
+   the min-height of the layout), so that its last item is also reachable while the header is still in view. */
+@media (min-width:900.02px){
+  .admin-layout::before{content:"";grid-column:1;grid-row:1;background:var(--card);border-right:1px solid var(--bd)}
+  .admin-side{grid-column:1;grid-row:1;align-self:start;position:sticky;top:0;max-height:calc(100vh - 62px);max-height:calc(100dvh - 62px);overflow-y:auto;background:transparent;border-right:0}
+  .admin-content{grid-column:2;grid-row:1}
+}
+.admin-nav{display:flex;flex-direction:column;gap:18px}
+.nav-group{display:flex;flex-direction:column;gap:2px}
+.nav-group-label{margin:0 0 4px 10px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.nav-item{display:block;width:100%;text-align:left;min-height:40px;padding:0 12px;border:0;border-left:4px solid transparent;border-radius:8px;background:transparent;color:var(--tx);font:inherit;cursor:pointer}
+.nav-item:hover{background:var(--tint)}
+.nav-item[aria-current=page]{background:var(--tint);color:var(--pri);font-weight:700;border-left-color:var(--pri)}
+.menu-toggle{display:none}
+/* tabs within a page: the chosen tab bold with a bar under it (not only colour) */
+.subtabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--bd);margin:16px 0}
+.subtab{min-height:42px;padding:0 16px;margin-bottom:-1px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--mut);font:inherit;cursor:pointer}
+.subtab[aria-selected=true]{border-bottom-color:var(--pri);color:var(--pri);font-weight:700}
+.subtab:hover{color:var(--pri)}
+.subpanel[hidden]{display:none}
+/* The toolbar with flat buttons above a list */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;background:var(--card);border:1px solid var(--bd);border-radius:var(--radius);margin:12px 0 16px}
+.tool{min-height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:inherit;cursor:pointer}
+.tool:hover{background:var(--tint)}
+.tool.primary{background:var(--btn);color:var(--onbtn);font-weight:600}
+.tool:disabled{opacity:.5;cursor:default}
+/* the list with the detail panel next to it; on a narrower screen the panel takes the place of the list.
+   No maximum width, so a wide screen has no empty strip on the right; the lead text stays readable
+   (about 90 characters) from 1400 pixels, so a laptop of 1280 or 1366 does not change */
+.admin-content.wide{max-width:none}
+@media (min-width:1400px){.admin-content.wide .lead{max-width:90ch}}
+/* side by side from 1200 pixels (a laptop of 1280 or 1366 shows both). The panel grows
+   with the width, 45% of the split, at least 560 pixels (so a laptop keeps its list) and at most 760;
+   only on a very narrow split it may shrink to 480 */
+.split.has-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(480px,clamp(560px,45%,760px));gap:20px;align-items:start}
+/* Diensten: the other way round, because the panel holds the
+   service and the compact list needs little: the list about 600 pixels (100% minus the gap of 20 and 600 for the
+   list), the panel the rest, at least 560 (a laptop of 1280 or 1366 does not change) and at most 1100; on a very wide
+   screen the room left over goes to the list */
+.split.svc-split.has-panel{grid-template-columns:minmax(0,1fr) minmax(480px,clamp(560px,calc(100% - 620px),1100px))}
+/* in that wide panel only long text lines are limited (about 90 characters): help texts, the editors and text fields */
+.svc-split .side-panel :is(p,.hint,.editor,textarea){max-width:90ch}
+/* With the panel open the list is compact; the columns of class col-opt (Zichtbaar, Toegang, the
+   arrows and Kopiëren of Diensten) are hidden. Kopiëren is then also in the panel. */
+.split.has-panel .col-opt{display:none}
+/* on a laptop of 1280 pixels the four columns of Gebruikers do not fit next to the panel: Gebruikersnaam goes as well */
+@media (max-width:1365.98px){.split.has-panel .col-opt-narrow{display:none}}
+/* the last column of a list with buttons (arrows, Kopiëren): exactly as wide as its buttons, never broken */
+th.fit,td.fit{width:1%;white-space:nowrap}
+/* the list and the panel start at the same height: the space above comes from the split, not from the first block of
+   the list (a box has a margin of its own, the panel not); without a panel the list stays where it was */
+.split{margin-top:14px}
+.split-list>:first-child{margin-top:0}
+.side-panel{background:var(--card);border:1px solid var(--bd);border-radius:var(--radius);padding:16px 18px;min-width:0}
+.panel-head{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:8px}
+.panel-head h2{margin:0}
+/* In a status box the title and its parts (h2 or h3) have one size. */
+.status-head{font-size:17px;line-height:1.3;margin:10px 0 6px}
+.box>.status-head:first-child{margin-top:0}
+.panel-foot{border-top:1px solid var(--bd);margin-top:12px;padding-top:4px}
+/* A date field of another period choice is visibly off (not only by colour: the cursor and the dimming) */
+.day-filter input[type=date]:disabled{opacity:.45;cursor:not-allowed}
+.tiles-more{margin-top:14px}
+.link-btn{background:none;border:0;padding:0;color:var(--pri);font:inherit;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+tr.sel td{background:var(--tint)}
+tr.sel td:first-child{box-shadow:inset 4px 0 0 var(--pri)}
+@media (max-width:1199.98px){
+  .split.has-panel{display:block}
+  .split.has-panel .split-list{display:none}
+}
+/* narrow screen: the menu behind the button "Menu" */
+@media (max-width:900px){
+  .admin-layout{display:block}
+  .admin-side{border-right:0;border-bottom:1px solid var(--bd);padding:10px 16px}
+  .menu-toggle{display:inline-block}
+  .admin-nav{display:none;margin-top:10px}
+  .admin-nav.open{display:flex}
+  .admin-content{padding:16px 16px 40px}
+}
+.tiles-home{margin-top:20px}
+.row.mine-actions{margin:6px 0 12px}
+.legend .sw-on{background:var(--grbg);border:2px solid var(--gr)}
+.legend .sw-off{background:var(--offbg)}
+.row.bar{justify-content:space-between;align-items:center}
+.row.item-row{margin:8px 0;align-items:center}
+.list-tight{margin:6px 0}
+.input-narrow{width:70px}
+.input-wide{width:100%}
+.muted{color:var(--mut)}
+.muted-small{font-size:14px;color:var(--mut)}
+.preview p.preview-note{color:var(--mut);margin:14px 0 0}
+.section-gap{margin-top:28px}
+.nowrap{white-space:nowrap}
+.parts-table td.p-mail{overflow-wrap:anywhere;min-width:9em}
+.parts-table .p-reason{min-width:11em}
+/* A long name or organisation without spaces breaks within its cell on the page Afspraken */
+.day-name{overflow-wrap:anywhere;min-width:8em}
+.icon-cell{color:var(--pri);width:56px}
+.tile.static{cursor:default}
+/* A tile without access: disabled, with the reason as text (never only colour). */
+.tile.no-access{cursor:default;background:var(--offbg);border-style:dashed}
+.tile.no-access:hover{border-color:var(--bd)}
+.tile .tile-note{display:block;margin-top:8px;color:var(--tx)}
+/* The access rule editor on the service screen. */
+.acc-rule{border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin:10px 0}
+.acc-cond{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.acc-cond select,.acc-cond input{width:auto;min-width:140px}
+.acc-word{font-size:14px;color:var(--mut);margin:4px 0;font-weight:600}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--tint);border-radius:12px;padding:2px 4px 2px 10px;margin:2px 6px 2px 0;font-size:14px}
+.acc-result{margin-top:10px}
+.tiles.tile-preview{max-width:260px;margin-top:10px}
+label.check{display:flex;gap:8px;align-items:center}
+label.check.plain{font-weight:400}
+.raw{overflow-wrap:anywhere;font-family:Consolas,"Courier New",monospace;font-size:13px}
+.btn.btn-head{padding:4px 12px;font-size:14px;background:transparent;color:var(--onbtn);border-color:var(--onbtn)}
+a.btn{display:inline-block;text-decoration:none}
+/* Tab "Afspraken": the quick choices next to the date, the choice of services. */
+.row.day-quick{margin-top:0}
+.day-filter{border:0;padding:0;margin:14px 0 0;min-width:0}
+.day-filter legend{font-weight:600;padding:0}
+.day-filter .checks{display:flex;flex-wrap:wrap;gap:0 18px}
+/* The lists of check boxes (services, statuses) in columns of equal width, so a column starts on one
+   line; 300 pixels holds the longest sample name; on a narrow screen one per line. The period choice keeps .checks. */
+.day-filter .checks.check-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 18px}
+.day-filter label.check{margin:4px 0}
+/* data inventory */
+.priv-dl{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:6px 16px;margin:8px 0}
+.priv-dl dt{font-weight:600}
+.priv-dl dd{margin:0}
+.priv-dl dd code{overflow-wrap:anywhere}
+.priv-proc{border-top:1px solid var(--bd);margin-top:16px;padding-top:4px}
+@media (max-width:640px){.priv-dl{grid-template-columns:1fr}.priv-dl dd{margin-bottom:6px}}
+/* printing (the data inventory): no header, tabs or buttons; the colours come from the print tokens in tokens.css */
+@media print{
+  header,.bar,.noprint,.msg,.note,.admin-side,.subtabs,.admin-layout::before{display:none!important}
+  .admin-layout{display:block}
+  .admin-content{max-width:none;padding:0}
+  body{font-size:11pt}
+  .admin-main{max-width:none;margin:0;padding:0}
+  .scroll{overflow:visible}
+  /* Every table inside the page, border included: with collapsed borders half of the outer border lies
+     outside the table and fell off the page; separate borders keep it inside, fixed columns and breaking text keep
+     the width. */
+  table{width:100%;max-width:100%;box-sizing:border-box;table-layout:fixed;border-collapse:separate;border-spacing:0;border-top:1px solid var(--bd);border-left:1px solid var(--bd)}
+  th,td{border:0;border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);overflow-wrap:anywhere}
+  h1,h2,h3{break-after:avoid}
+  .priv-proc,.priv-dl dt,.priv-dl dd,li,tr{break-inside:avoid}
+}
+/* announcement banner: full width above the header, cannot be closed; the text wraps on a narrow screen */
+/* The text as wide as the content of the header (the same side padding), left aligned */
+.notice{padding:12px 20px;font-size:16px;line-height:1.45;border-bottom:1px solid var(--bd)}
+.notice[hidden]{display:none}
+.notice-inner{overflow-wrap:anywhere}
+.notice-text{white-space:pre-line}
+.notice-info{background:var(--nt-infobg);color:var(--nt-info)}
+.notice-warning{background:var(--nt-warnbg);color:var(--nt-warn)}
+.notice-outage{background:var(--nt-outagebg);color:var(--nt-outage)}
+.notice-preview{border-radius:8px;margin:10px 0;overflow:hidden;border:1px solid var(--bd)}
+.notice-empty{color:var(--mut);font-style:italic}
+[aria-invalid="true"]{border-color:var(--err);outline:2px solid var(--err);outline-offset:1px}

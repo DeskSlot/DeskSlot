@@ -1,0 +1,78 @@
+{
+  "columns": [
+    {
+      "fieldName": "fieldName-1",
+      "displayName": "displayName-1",
+      "fieldType": "fieldType-1",
+      "valueType": "valueType-1",
+      "sortable": true,
+      "maxLength": 2147483647,
+      "frontendProperties": {}
+    },
+    {
+      "fieldName": "fieldName-2",
+      "displayName": "displayName-2",
+      "properties": {
+        "type": "type"
+      },
+      "fieldType": "fieldType-2",
+      "valueType": "valueType-2",
+      "sortable": false,
+      "frontendProperties": {}
+    },
+    {
+      "fieldName": "fieldName-3",
+      "displayName": "displayName-3",
+      "properties": {
+        "showTime": false
+      },
+      "fieldType": "fieldType-3",
+      "valueType": "valueType-3",
+      "sortable": true,
+      "frontendProperties": {},
+      "@etag": "2026-08-08T08:23:41.439"
+    }
+  ],
+  "dataSet": [
+    {
+      "@etag": "2026-09-25T11:40:25.250",
+      "archived": false,
+      "unid": "00000000-0000-4000-8000-000000000046",
+      "modificationDate": "2026-09-25T11:40:25.250",
+      "type_id": "00000000-0000-4000-8000-000000000015",
+      "@type": {
+        "name": "Laptop",
+        "icon": "laptop"
+      },
+      "name": "W26001",
+      "purchase-date": "2026-09-01T22:00:00.000",
+      "@@summary": "",
+      "@statusLocked": false,
+      "@status": "OPERATIONAL"
+    }
+  ],
+  "functionalities": [
+    {
+      "name": "name-1",
+      "parameters": {}
+    },
+    {
+      "name": "name-2",
+      "parameters": {}
+    },
+    {
+      "name": "name-3",
+      "parameters": {}
+    }
+  ],
+  "settings": {
+    "algemeen.bedragprefix": "algemeen.bedragprefix-1",
+    "algemeen.bedragpostfix": "algemeen.bedragpostfix-1",
+    "dateFormat": "dateFormat-1",
+    "groupingDelimiter": "groupingDelimiter-1",
+    "timeFormat": "timeFormat-1",
+    "serverTimeZone": "serverTimeZone-1",
+    "decimalDelimiter": "decimalDelimiter-1"
+  },
+  "templates": []
+}

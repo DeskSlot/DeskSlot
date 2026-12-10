@@ -1,0 +1,24 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+# Database en geheimen horen NIET in Git
+data/
+*.db
+*.db-shm
+*.db-wal
+appsettings.Production.json
+appsettings.Local.json
+secrets.json
+# Testuitvoer
+TestResults/
+screenshots/
+# ... but not the tool that makes the screenshots (Windows ignores case)
+!/tools/Screenshots/
+
+# Output of tools/Screenshots: not in Git; the pictures for the handbooks are in docs/images
+artifacts/
+
+# The media of the site: made by tools/Screenshots, published with Publish-Site.ps1, not in Git
+/site/media/

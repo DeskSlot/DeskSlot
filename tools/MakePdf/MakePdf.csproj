@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Development tool: makes the PDF versions of the documents in docs/.
+       Deliberately not in DeskSlot.slnx and not referenced by any other project, so it is not part of
+       dotnet build/test of the app, nor of dotnet publish, nor deployed to the server. It references DeskSlot.Core
+       only to write docs/GEGEVENSOVERZICHT.md from the data inventory. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DeskSlot.Core\DeskSlot.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Markdig" Version="1.6.0" />
+    <PackageReference Include="Microsoft.Playwright" Version="1.64.1" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DeskSlot.Core/DeskSlot.Core.csproj" />
+    <Project Path="src/DeskSlot.Data/DeskSlot.Data.csproj" />
+    <Project Path="src/DeskSlot.Web/DeskSlot.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DeskSlot.Tests/DeskSlot.Tests.csproj" />
+    <Project Path="tests/DeskSlot.UiTests/DeskSlot.UiTests.csproj" />
+    <Project Path="tests/DeskSlot.WebTests/DeskSlot.WebTests.csproj" />
+  </Folder>
+</Solution>

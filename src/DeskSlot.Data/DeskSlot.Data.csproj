@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="$(EfCoreVersion)" />
+<!-- PDF of the day overview. Exactly 6.2.4, the last MIT version: 6.5.0 and later are AGPL or
+         commercial. Never raise this version without a new licence decision (THIRD-PARTY.md; DependencyGuardTests). -->
+    <PackageReference Include="PDFsharp-MigraDoc" Version="[6.2.4]" />
+    <PackageReference Include="PDFsharp" Version="[6.2.4]" />
+    <!-- PDFsharp asks for 8.0.1, which has known vulnerabilities (CVE-2026-70162, CVE-2026-84008); 10.0.16 is the current patch. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+<!-- The .xlsx export of the tab Overzicht en export: the Open XML SDK of Microsoft (MIT), exact version. -->
+    <PackageReference Include="DocumentFormat.OpenXml" Version="[3.5.1]" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- ASP.NET Core shared framework (part of the runtime, not a NuGet package): Data Protection for the key storage. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Liberation Sans 2.1.5 (SIL OFL 1.1), embedded so the PDF looks the same everywhere without installing fonts. -->
+    <EmbeddedResource Include="Reports\Fonts\LiberationSans-Regular.ttf" LogicalName="DeskSlot.Data.Reports.Fonts.LiberationSans-Regular.ttf" />
+    <EmbeddedResource Include="Reports\Fonts\LiberationSans-Bold.ttf" LogicalName="DeskSlot.Data.Reports.Fonts.LiberationSans-Bold.ttf" />
+    <!-- The OFL asks that its text goes along with the font: in the program folder as licenses\LICENSE-LiberationSans.txt. -->
+    <None Include="Reports\Fonts\LICENSE-LiberationSans.txt" Link="licenses\LICENSE-LiberationSans.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DeskSlot.Core\DeskSlot.Core.csproj" />
+  </ItemGroup>
+</Project>

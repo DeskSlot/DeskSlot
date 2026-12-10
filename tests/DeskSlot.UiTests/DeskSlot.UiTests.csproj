@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="Microsoft.Playwright" Version="1.64.1" />
+  </ItemGroup>
+  <ItemGroup>
+<!-- The real content of the data inventory for the screen test of the page. -->
+    <ProjectReference Include="..\..\src\DeskSlot.Core\DeskSlot.Core.csproj" />
+<!-- A small artificial PNG for the logo block; never a real logo. -->
+    <Compile Include="..\DeskSlot.Tests\TestPng.cs" Link="TestPng.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

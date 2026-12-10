@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="HtmlSanitizer" Version="9.2.1039" />
+    <!-- HtmlSanitizer asks for AngleSharp 1.7.2 and AngleSharp.Css 1.0.2 as a minimum (no upper bound); the newer patch
+         and minor versions are chosen here on purpose (package rounds). Exact versions, like the rest. -->
+    <PackageReference Include="AngleSharp" Version="1.11.1" />
+    <PackageReference Include="AngleSharp.Css" Version="1.6.0" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,27 @@
+{
+  "columns": [
+    {
+      "fieldName": "fieldName-1",
+      "displayName": "displayName-1",
+      "fieldType": "fieldType-1",
+      "valueType": "valueType-1",
+      "sortable": true,
+      "maxLength": 2147483647,
+      "frontendProperties": {}
+    }
+  ],
+  "dataSet": [
+    {
+      "@etag": "2026-02-05T15:15:14.704",
+      "archived": false,
+      "unid": "00000000-0000-4000-8000-000000000047",
+      "modificationDate": "2026-02-05T15:15:14.704",
+      "type_id": "00000000-0000-4000-8000-000000000040",
+      "name": "name-4",
+      "@@summary": "",
+      "@statusLocked": false,
+      "@status": "OPERATIONAL"
+    }
+  ],
+  "templates": []
+}

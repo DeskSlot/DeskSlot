@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- The picture for links to the site (og:image, 1200 × 630), made by tools/Screenshots (Site.OgImageAsync). The tool
+     fills in the colours of site/css/tokens.css and the first picture of the booking slide show. Not published. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+{{TOKENS}}
+:root { color-scheme: light; }
+body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--ink-block); color: var(--ink-fg);
+  font-family: "Segoe UI", system-ui, sans-serif; display: grid; grid-template-columns: 1fr 380px; align-items: center; }
+.text { padding: 0 40px 0 80px; }
+.brand { display: flex; align-items: center; gap: 16px; font-size: 44px; font-weight: 700; }
+.brand i { width: 46px; height: 46px; border-radius: 10px; background: var(--ink-fg); position: relative; }
+.brand i::after { content: ""; position: absolute; inset: 11px 11px 14px 11px; border: 4px solid var(--ink-block); border-radius: 3px; }
+h1 { font-size: 58px; line-height: 1.08; margin: 34px 0 22px; letter-spacing: -.02em; }
+p { font-size: 26px; color: var(--ink-muted); margin: 0; }
+.phone { width: 290px; height: 560px; border: 10px solid var(--frame); border-radius: 34px; overflow: hidden; background: var(--frame); }
+.phone img { display: block; width: 100%; }
+</style>
+</head>
+<body>
+<div class="text">
+  <div class="brand"><i></i>DeskSlot</div>
+  <h1>Appointment booking for IT service desks</h1>
+  <p>Your server, your data. No cloud, no tracking.</p>
+</div>
+<div class="phone"><img src="{{PHONE}}" alt=""></div>
+</body>
+</html>

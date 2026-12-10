@@ -1,0 +1,42 @@
+{
+  "canCreate": false,
+  "canWrite": false,
+  "canReadActions": false,
+  "dataSet": [
+    {
+      "id": "00000000-0000-4000-8000-000000000015",
+      "text": "Laptop",
+      "icon": "laptop",
+      "archived": false,
+      "properties": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000022",
+      "text": "Monitor",
+      "icon": "flat_screen",
+      "archived": false,
+      "properties": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000031",
+      "text": "Smartphone",
+      "icon": "mobile_phone",
+      "archived": false,
+      "properties": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000035",
+      "text": "Tablet",
+      "icon": "pda",
+      "archived": false,
+      "properties": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000038",
+      "text": "Telefoonnummer",
+      "icon": "telephone",
+      "archived": false,
+      "properties": null
+    }
+  ]
+}

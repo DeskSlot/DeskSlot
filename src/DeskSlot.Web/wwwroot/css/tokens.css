@@ -1,0 +1,46 @@
+/* Design tokens: the ONLY place for colours. Replace the values with the house style of the organisation.
+   Font and logo follow the house style of the organisation. Every pair of a text or control colour and its
+   background that the app uses is measured against WCAG by TokenContrastTests, in light and dark. */
+:root {
+  --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --bg: #f4f7fb; --card: #fff; --tx: #1b2430; --mut: #556070;
+  --pri: #0b4a8f; --btn: #0b4a8f; --tint: #e6eef9; --bd: #cfd9e6;
+  --gr: #1f7a3d; --grbg: #dcf2e4; --offbg: #eceff3;
+  --err: #a4262c; --errbg: #fde7e9;
+  --warn: #7a4b00; --warnbg: #fff4e0; --warnbd: #d9780f;
+  /* the lower edge of a field (input, select, textarea, editor): dark enough to recognise the field (3:1) */
+  --ctlbd: #7f8a9b;
+  /* header: text on the header, the letter block and the environment label */
+  --onbtn: #fff; --markbg: #fff; --mark: #0b4a8f; --badgebg: rgba(255,255,255,.18);
+  /* announcement banner: text on background, per level; contrast checked by AnnouncementTokenTests */
+  --nt-info: #fff; --nt-infobg: #0b4a8f; --nt-warn: #1b1300; --nt-warnbg: #f5a524; --nt-outage: #fff; --nt-outagebg: #a4262c;
+  /* the page behind an open dialog (BE3): dimmed, so it is clear that only the dialog can be used */
+  --scrim: rgba(27,36,48,.55);
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1722; --card: #172234; --tx: #e6edf6; --mut: #a3b0c2;
+    --pri: #7db4f5; --btn: #2f6fc0; --tint: #1d2e47; --bd: #2a374b;
+    --gr: #7fd89a; --grbg: #1c3a2a; --offbg: #202a39;
+    --err: #ff9aa2; --errbg: #3a1d22;
+    --warn: #ffd9a0; --warnbg: #3a2a10;
+    --ctlbd: #6a7990;
+    /* the label in the header: a darker band on the lighter dark header keeps white text readable */
+    --badgebg: rgba(0,0,0,.18);
+    --scrim: rgba(0,0,0,.65);
+    --nt-info: #fff; --nt-infobg: #2563a8; --nt-warn: #1b1300; --nt-warnbg: #d98a1c; --nt-outage: #fff; --nt-outagebg: #b8333a;
+  }
+}
+/* Printing from a dark screen: back to the light values above (dark text on white paper). Printing from a light
+   screen, and the PDFs of tools/MakePdf, are not affected. Only values that already exist, so no new colours. */
+@media print and (prefers-color-scheme: dark) {
+  :root {
+    --bg: #f4f7fb; --card: #fff; --tx: #1b2430; --mut: #556070;
+    --pri: #0b4a8f; --btn: #0b4a8f; --tint: #e6eef9; --bd: #cfd9e6;
+    --gr: #1f7a3d; --grbg: #dcf2e4; --offbg: #eceff3;
+    --err: #a4262c; --errbg: #fde7e9;
+    --warn: #7a4b00; --warnbg: #fff4e0;
+    --ctlbd: #7f8a9b; --badgebg: rgba(255,255,255,.18);
+  }
+}
