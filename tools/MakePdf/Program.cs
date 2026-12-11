@@ -3,7 +3,7 @@ using Microsoft.Playwright;
 
 // Makes PDF versions of Markdown documents: Markdown -> HTML (Markdig) -> print with Microsoft Edge (Playwright),
 // A4, with the file name and "Pagina X van Y" in the footer. Pictures with a relative path (docs/images) go into the
-// PDF; a missing picture stops the run. Development only; see README ("PDF's maken").
+// PDF; a missing picture stops the run. Development only; see docs/TECHNISCHE-NASLAG.md (9.7).
 //
 // Usage, from the repository root:
 //   dotnet run --project tools/MakePdf                      all documents in docs/ that already have a PDF

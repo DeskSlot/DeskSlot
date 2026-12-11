@@ -72,7 +72,7 @@ git push                        # naar GitHub sturen
 ## 3. DB Browser for SQLite (database bekijken)
 
 1. Download via https://sqlitebrowser.org/dl/ en installeer.
-2. Start de applicatie minstens één keer (zie README), zodat `src/DeskSlot.Web/data/app.db` bestaat.
+2. Start de applicatie minstens één keer (zie 7), zodat `src/DeskSlot.Web/data/app.db` bestaat.
 3. In DB Browser: *Open Database* en kies dat bestand. Kies **Read Only**, zodat je niets per ongeluk wijzigt terwijl de app draait.
 4. Tabellen (tab *Browse Data*): `Services` (diensten), `Reservations` (afspraken), `Holds` (tijdelijk vastgehouden sloten), `Settings` (instellingen en teksten, als JSON), `CapacityOverrides` (afwijkend aantal plekken), `LocalUsers` (lokale accounts) en `AuditLog`. De keuzelijst bij *Table* toont altijd alle tabellen.
 
@@ -137,14 +137,14 @@ Deze heb je pas nodig als we de Exchange-koppeling gaan testen, tegen jullie **t
 
 ## 7. Eerste keer draaien (controle dat alles werkt)
 
-Maak eerst eenmalig een beheerder aan (zie README, "Beheerportaal") met `dotnet run -- --create-admin jouwnaam` in `src/DeskSlot.Web`.
+Maak eerst eenmalig een beheerder aan met `dotnet run -- --create-admin jouwnaam` in `src/DeskSlot.Web` (het wachtwoord wordt gevraagd, minstens 14 tekens, en moet je bij de eerste login wijzigen). Open het beheer op http://localhost:5080/admin/ (met de slash aan het eind).
 
 ```
 dotnet tool restore                           # eenmalig: haalt dotnet-ef (alleen nodig voor migraties)
 dotnet test                                   # unit-tests (alle moeten slagen)
 dotnet run --project src/DeskSlot.Web     # start de app
 ```
-Open daarna http://localhost:5080 in de browser. De app luistert ook op https://localhost:5443 (nodig voor SSO, 8.8). Zegt de browser dat het certificaat niet vertrouwd is, vertrouw dan eenmalig het .NET-ontwikkelcertificaat met `dotnet dev-certs https --trust` (Windows vraagt om bevestiging). Zie `README.md` voor wat je kunt proberen. De app toont bij de start welk databasebestand hij gebruikt.
+Open daarna http://localhost:5080 in de browser. De app luistert ook op https://localhost:5443 (nodig voor SSO, 8.8). Zegt de browser dat het certificaat niet vertrouwd is, vertrouw dan eenmalig het .NET-ontwikkelcertificaat met `dotnet dev-certs https --trust` (Windows vraagt om bevestiging). De app toont bij de start welk databasebestand hij gebruikt (bij `dotnet run`: `src\DeskSlot.Web\data\app.db`). Een nieuwe database krijgt zes voorbeelddiensten die nog niet actief zijn: zet er een op **Actief** op de pagina **Diensten** van het beheer voordat je een afspraak probeert. Wat je zonder SSO kunt proberen, staat in 9.4.
 
 ---
 
@@ -383,9 +383,31 @@ Op een (test)server waar uitgaand verkeer naar internet in de firewall geblokkee
 
 ### 8.5 Instellingen en noodcommando's op de server
 
-**Wat staat waar.** In `appsettings.json` staat alleen nog wat de app nodig heeft vóórdat hij de database kan lezen: de database-verbinding (`ConnectionStrings:Default`), plus het logniveau en `AllowedHosts` van ASP.NET. De omgeving komt uit de omgevingsvariabele `ASPNETCORE_ENVIRONMENT`; IIS zet die niet, en zonder die variabele draait de app als `Production` (zo bedoeld; zet hem op de server niet op `Development`). Alle beheerinstellingen (lokale login, IP-ranges, organisatienaam, tijdzone, regels, diensten, teksten) staan in de database en wijzig je in het beheerportaal. Het volledige overzicht staat in de README onder "Wat staat waar".
+**Wat staat waar.** In `appsettings.json` staat alleen nog wat de app nodig heeft vóórdat hij de database kan lezen: de database-verbinding (`ConnectionStrings:Default`), plus het logniveau en `AllowedHosts` van ASP.NET. De omgeving komt uit de omgevingsvariabele `ASPNETCORE_ENVIRONMENT`; IIS zet die niet, en zonder die variabele draait de app als `Production` (zo bedoeld; zet hem op de server niet op `Development`). Alle beheerinstellingen (lokale login, IP-ranges, organisatienaam, tijdzone, regels, diensten, teksten) staan in de database en wijzig je in het beheerportaal. Het volledige overzicht staat in de tabel hieronder.
 
-**Eerste start.** De app legt dan eenmalig de beginwaarden in de database vast: uit `appsettings.json` als daar nog `Scheduling` of `LocalLogin` staat (een oudere installatie), anders neutrale standaardwaarden (onder meer de tijdzone van de server, geen IP-beperking, organisatienaam "Reserveringssysteem"). Stel daarna in het beheer, tab **Instellingen**, de organisatienaam, de tijdzone en de IP-ranges van de beheerwerkplekken in.
+| Instelling | Waar | Hoe wijzigen |
+|---|---|---|
+| Database-verbinding (`ConnectionStrings:Default`) | `appsettings.json` (standaard `data/app.db`); optioneel een absoluut pad in `appsettings.Production.json` (voorbeeld: `docs/appsettings.Production.example.json`) | Bestand (nodig vóór de app de database kan lezen). Een relatief pad geldt vanaf de projectmap (`dotnet run`) of de programmamap (gepubliceerde app); een absoluut pad wint |
+| Omgeving (Development of Production) | Omgevingsvariabele `ASPNETCORE_ENVIRONMENT` (lokaal: `Properties/launchSettings.json`) | Omgeving van de server |
+| Logniveau, `AllowedHosts` | `appsettings.json` | Bestand (standaard van ASP.NET; geen beheerinstelling) |
+| Lokale login, IP-ranges, organisatienaam, webadres van de app, tijdzone | Database (tabel `Settings`, sleutel `portal`; tijdzone in `scheduling`) | Beheer, pagina **Instellingen** |
+| Openingstijden, pauzes, plekken, marge, stap voor begintijden, venster, vasthoudtijd, gesloten dagen, afwijkingen | Database (`Settings`, sleutel `scheduling`; tabel `CapacityOverrides`) | Beheer, pagina **Regels en capaciteit** |
+| Diensten, met de Soorten van TOPdesk | Database (tabellen `Services` en `ServiceAssetTypes`) | Beheer, pagina **Diensten** |
+| Toegangsregels per dienst | Database (tabellen `ServiceAccessRules` en `ServiceAccessConditions`; scheidingsteken van afdelingen in `Settings`, sleutel `access`) | Beheer, pagina **Diensten** (blok Toegang); scheidingsteken op de pagina **Gebruikers** |
+| Persoonlijke uitzonderingen per dienst | Database (tabel `PersonalAccess`) | Beheer, pagina **Diensten** (blok Persoonlijke uitzonderingen) |
+| Teksten van de startpagina en de mededeling | Database (`Settings`, sleutels `startPage` en `announcement`) | Beheer, pagina **Startpagina** |
+| Agendakoppeling, herinneringen, opnieuw uitnodigen, annuleren door de balie, dagrapport, meldingen per e-mail | Database (`Settings`, sleutels `calendar`, `reminders`, `invitation`, `cancellation`, `dayReport` en `alerts`); de verzendstatus in de tabellen `CalendarSync`, `Reminders`, `Invitations`, `DeskCancellations` en `DayReports` | Beheer, pagina **Agenda en e-mail** |
+| SSO | Database (`Settings`, sleutel `sso`; het clientgeheim versleuteld onder `ssoSecret`; de uitkomst van de laatste verbindingstest onder `ssoTest`) | Beheer, pagina **SSO** |
+| TOPdesk | Database (`Settings`, sleutels `topdesk` en `topdeskFilter`; het applicatiewachtwoord versleuteld onder `topdeskSecret`; de uitkomst van de laatste verbindingstest onder `topdeskTest`) | Beheer, pagina **TOPdesk** |
+| Uitnodigingscampagnes | Database (tabellen `Campaigns`, `CampaignServices`, `CampaignPeople` en `CampaignMails`) | Beheer, pagina **Campagnes** |
+| Logo in de PDF's | Database (`Settings`, sleutel `logo`) | Beheer, pagina **Instellingen** (blok Logo in de PDF's) |
+| Dagelijkse back-up en de uitkomst van de laatste | Database (`Settings`, sleutels `backup` en `backupStatus`) | Beheer, pagina **Instellingen** (blok Back-up) |
+| Opschoontaak voor de bewaartermijn en de uitkomst van de laatste run | Database (`Settings`, sleutels `retention` en `retentionStatus`) | Beheer, pagina **Instellingen** (blok Bewaartermijn) |
+| Lokale beheerders | Database (tabel `LocalUsers`) | `--create-admin` |
+| Noodherstel van de IP-beperking | | `--reset-ip-restriction` |
+| IP-beperking bij de eerste inrichting | | `--set-ip-restriction <ranges>` (het uitrolscript), daarna de pagina **Instellingen** |
+
+**Eerste start.** De app legt dan eenmalig de beginwaarden in de database vast: uit `appsettings.json` als daar nog `Scheduling` of `LocalLogin` staat (een oudere installatie), anders neutrale standaardwaarden: 09:00-16:30 met pauze 12:30-13:00, 5 plekken, marge 5 minuten, venster 1 dag tot 9 weken, vasthoudtijd 10 minuten, de tijdzone van de server, lokale login aan, geen IP-beperking en organisatienaam "Reserveringssysteem". Daarna is de database leidend; wat later nog in `appsettings.json` staat, wordt genegeerd. Stel daarna in het beheer, tab **Instellingen**, de organisatienaam, de tijdzone en de IP-ranges van de beheerwerkplekken in.
 
 **Commando's op de server.** Open PowerShell **als administrator** (met de strenge datamap uit 8.6, stap 6, mag alleen een administrator naast de app in `data` schrijven; vanuit een gewone prompt stopt het commando met de melding dat het niet kan schrijven, met de map en je account erbij), en voer uit (in de map van de app, of met het volledige pad naar `DeskSlot.Web.exe` vanuit een andere map; de commando's gebruiken altijd dezelfde database als de app):
 
@@ -1117,3 +1139,71 @@ Op dezelfde tab staat het blok **Dagrapport per e-mail**. Elke werkdag op het in
 #### Het logo in de PDF's
 
 Op de tab **Instellingen** staat het blok **Logo in de PDF's**. Kies een logo van de organisatie (PNG of JPEG, hooguit 512 KB, liefst breder dan hoog en met een witte of doorzichtige achtergrond) en klik **Logo opslaan**. Het staat dan rechtsboven op elke pagina van alle PDF-rapporten; niet in de e-mails. Een SVG-logo eerst omzetten naar PNG (SVG wordt niet ondersteund). Het logo staat in de database en dus in de back-ups; vervangen en verwijderen kan in hetzelfde blok, met een auditregel.
+
+---
+
+## 9. Ontwikkelen op de eigen pc
+
+Tips voor wie aan de code werkt. Hoe de tests zijn opgebouwd, staat in het technisch ontwerp (hoofdstuk 15); de projecten en mappen in hoofdstuk 2.2.
+
+### 9.1 Tests draaien
+
+`dotnet test` in de projectmap draait alle tests; **alle tests moeten slagen**. Je ziet drie regels `Passed!`, één per testproject: `DeskSlot.Tests` (de unit-tests), `DeskSlot.WebTests` (de hele app in het geheugen, met een eigen tijdelijke database en sleutelmap; je ontwikkeldatabase wordt niet aangeraakt) en `DeskSlot.UiTests` (de schermtests). **Stop eerst de app** (Ctrl+C in het venster van `dotnet run`): `DeskSlot.WebTests` verwijst naar het webproject, en zolang de app draait geeft `dotnet test` de fout "file is locked". Alleen de unit-tests kunnen terwijl de app draait: `dotnet test tests/DeskSlot.Tests`. Eén testklasse los: `dotnet test tests/DeskSlot.Tests --filter OfflineTests`.
+
+### 9.2 Na het overschrijven met een nieuwe zip: eerst opschonen
+
+Bestanden uit een zip kunnen een oudere wijzigingsdatum hebben dan wat je eerder bouwde. .NET denkt dan dat er niets veranderd is en gebruikt de oude versie. Draai daarom na elke nieuwe zip, in de projectmap, eerst `dotnet clean` en `dotnet build`, en pas daarna `dotnet run` of `dotnet test`. Zie je gedrag dat niet bij de code past, doe dit dan eerst, en controleer of er geen oude `dotnet run` op poort 5080 draait (`netstat -ano | findstr :5080`).
+
+### 9.3 Een database uit een oudere ontwikkelversie
+
+Een database die gemaakt is vóór de migraties, weigert de app: "Deze database komt uit een oudere ontwikkelversie. Stop de app, hernoem … en start opnieuw." Er wordt dan niets gewijzigd. Stop de app en hernoem **alle drie** de bestanden samen, voor zover ze bestaan: `app.db`, `app.db-wal` en `app.db-shm`. Blijft een oud `-wal`-bestand achter, dan kan SQLite dat op de nieuwe database toepassen en die beschadigen. In PowerShell, in `src\DeskSlot.Web`:
+
+```
+Get-ChildItem data\app.db*
+Rename-Item data\app.db app-oud.db
+if (Test-Path data\app.db-wal) { Rename-Item data\app.db-wal app-oud.db-wal }
+if (Test-Path data\app.db-shm) { Rename-Item data\app.db-shm app-oud.db-shm }
+```
+
+Start daarna opnieuw en maak weer een beheerder aan met `--create-admin`.
+
+### 9.4 Proberen zonder SSO
+
+In Development is er een testgebruiker, zonder SSO:
+
+- Doorloop de gebruikerspagina: tegels, dag, tijd, samenvatting, boeken; wijzig of annuleer daarna in het blok *Je afspraken*.
+- **Een andere testgebruiker:** `http://localhost:5080/api/dev/login?sam=user1`. De testnaam mag letters, cijfers, punt, liggend streepje en koppelteken bevatten, 1 tot 20 tekens, en wordt in hoofdletters bewaard (`USER1`). Boek met vijf verschillende namen hetzelfde tijdslot (bij 5 plekken): de zesde krijgt "Deze tijd is zojuist door iemand anders gekozen."
+- **Toegangsregels testen:** geef de testgebruiker een organisatie en afdeling, `http://localhost:5080/api/dev/login?sam=user1&organization=Organisatie%20A&department=AB%2FCD` (`%20` is een spatie, `%2F` een `/`). Een lege waarde (`department=`) betekent "ontbreekt".
+- Buiten Development werkt dit niet; daar melden gebruikers zich alleen met SSO aan.
+
+### 9.5 Testen met https op localhost, en de API met curl.exe
+
+- **HSTS op `localhost`:** zie de opmerking *Let op bij testen met https op `localhost`* in 8.6b. In het kort: een browser die ooit een HSTS-kop voor `localhost` kreeg, stuurt ook `http://localhost:5080` naar https; wis dat in Edge via `edge://net-internals/#hsts`.
+- **De API met `curl.exe`:** elk wijzigend verzoek (POST, PUT, DELETE, PATCH, ook inloggen) moet de kopregel `X-DeskSlot-Request: 1` hebben, anders geeft de app 403. Zet dus `-H "X-DeskSlot-Request: 1"` erbij. Alleen `POST /api/csp-report` heeft hem niet nodig. De schermen zetten de kopregel zelf.
+
+### 9.6 Een migratie toevoegen
+
+Verander je iets in het datamodel (`Models.cs` of `AppDbContext.cs`), maak dan een migratie. In de projectmap:
+
+```
+dotnet tool restore
+dotnet ef migrations add <KorteEngelseNaam> --project src/DeskSlot.Data --startup-project src/DeskSlot.Web
+dotnet test
+```
+
+- `dotnet tool restore` haalt eenmalig het hulpprogramma `dotnet-ef` (vaste versie, in `dotnet-tools.json`).
+- `migrations add` maakt drie bestanden in `src/DeskSlot.Data/Migrations` (de migratie, een `.Designer.cs` en het bijgewerkte `AppDbContextModelSnapshot.cs`). Leg ze alle drie vast in Git.
+- `dotnet test` faalt bij een modelwijziging zonder migratie (test `The_model_has_no_changes_without_a_migration`).
+- De SQL vooraf bekijken: `dotnet ef migrations script --project src/DeskSlot.Data --startup-project src/DeskSlot.Web`.
+- Een migratie die nog niet in Git staat weer weghalen: `dotnet ef migrations remove --project src/DeskSlot.Data --startup-project src/DeskSlot.Web`.
+- Een nieuwe tabel of kolom moet ook in het gegevensoverzicht (`DeskSlot.Core/DataInventory.cs`); `DataInventoryTests` faalt anders. Maak daarna de documenten opnieuw (9.7).
+
+### 9.7 PDF's maken
+
+Elk document in `docs/` met een PDF-versie (het functioneel en technisch ontwerp, de instructies voor ADFS, het gegevensoverzicht, de reviewgids, de netwerkbenodigheden en de handleidingen installatie, inrichting en overdracht, functioneel beheer en balie) maak je na een wijziging opnieuw, in de projectmap:
+
+```
+dotnet run --project tools/MakePdf
+```
+
+Je moet per document `Gemaakt: docs\...pdf` zien. Dezelfde opdracht maakt eerst `docs/GEGEVENSOVERZICHT.md` opnieuw uit `DeskSlot.Core/DataInventory.cs` (wijzig dat bestand nooit met de hand). Het hulpprogramma zet Markdown om naar HTML (Markdig) en drukt dat af met Microsoft Edge via Playwright: A4, met de bestandsnaam en "Pagina X van Y" in de voettekst en de kleuren uit `tokens.css`. Het gebruikt de Edge die al op Windows staat en haalt niets van internet. Alleen voor ontwikkeling: het staat niet in `DeskSlot.slnx` en komt niet in het pakket. Eén document: `dotnet run --project tools/MakePdf -- docs/TO-DeskSlot.md`. Met `-- --preview <map>` bewaart het ook een afbeelding van de eerste pagina.
