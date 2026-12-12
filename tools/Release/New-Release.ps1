@@ -243,7 +243,7 @@ Info 'Bestanden:'
 foreach ($f in $files) { Info ('  {0}  ({1:N1} MB)' -f [System.IO.Path]::GetFileName($f), ((Get-Item -LiteralPath $f).Length / 1MB)) }
 Info "Notities:   $Notities"
 foreach ($l in "$notesText".Replace("`r`n", "`n").Split("`n")) { Info "  | $l" }
-Info 'De repository is privé, dus de release ook. Downloaden op de ontwikkel-pc: gh release download <tag>.'
+Info 'Downloaden: gh release download <tag>, of op de pagina Releases van de repository.'
 
 if ($script:WhatIfMode) {
     Info ''
@@ -278,5 +278,5 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 $out | ForEach-Object { Info $_ }
-Info "Klaar: release $tag. Downloaden op de ontwikkel-pc: gh release download $tag"
+Info "Klaar: release $tag. Downloaden: gh release download $tag, of op de pagina Releases van de repository."
 exit 0

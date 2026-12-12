@@ -50,6 +50,24 @@ public class SiteTests
         Assert.DoesNotContain("Licence to be announced", html);
     }
 
+    /// <summary>
+    /// The project is public: both buttons of the download section are real links to the repository (the latest
+    /// release, which always points to the newest one, and the README), and nothing on the site is still "soon".
+    /// </summary>
+    [Fact]
+    public void The_download_buttons_link_to_the_public_repository()
+    {
+        var html = Index;
+        Assert.Contains("<a class=\"btn primary\" href=\"https://github.com/DeskSlot/DeskSlot/releases/latest\">Latest release on GitHub</a>", html);
+        Assert.Contains("<a class=\"btn ghost\" href=\"https://github.com/DeskSlot/DeskSlot#readme\">Documentation</a>", html);
+        Assert.Contains("<a href=\"https://github.com/DeskSlot/DeskSlot\">", html);
+        Assert.Contains("Free and open source (Apache License 2.0).", html);
+        Assert.DoesNotContain("aria-disabled", html);
+        Assert.DoesNotContain("(soon)", html);
+        Assert.DoesNotContain("made public", html);
+        Assert.DoesNotContain("to be released as open source", html);
+    }
+
     [Fact]
     public void The_site_has_only_html_css_and_js_files()
     {

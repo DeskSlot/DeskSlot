@@ -198,7 +198,7 @@ Na de installatie staan de versie, de korte commit en de .NET-runtime op de tab 
 
 ### 8.1b Een geteste versie als GitHub Release (alleen door de beheerder van de repository)
 
-Een release is een vaste, geteste versie met het pakket erbij, in de (privé) repository op GitHub. **Alleen** van een versie die in `main` staat, op een testserver is getest, en waarvoor de beheerder van de repository zelf de opdracht geeft. Er zijn geen GitHub Actions: bouwen en testen gebeuren op de ontwikkel-VM.
+Een release is een vaste, geteste versie met het pakket erbij, op de pagina *Releases* van de repository op GitHub. **Alleen** van een versie die in `main` staat, op een testserver is getest, en waarvoor de beheerder van de repository zelf de opdracht geeft. Er zijn geen GitHub Actions: bouwen en testen gebeuren op de ontwikkel-VM.
 
 **Eenmalig: gh installeren en aanmelden** (de GitHub CLI; alleen op de ontwikkel-VM, nooit op de server). In PowerShell:
 
@@ -221,9 +221,9 @@ gh auth status
 powershell -ExecutionPolicy Bypass -File tools\Release\New-Release.ps1 -Notities C:\Dev\publish\notities-0.2.0.md -WhatIf
 ```
 
-Je ziet de controles (elk GESLAAGD of MISLUKT: gh, aangemeld, werkmap schoon, branch `main`, gelijk aan `origin/main`, de versie, de tag bestaat nog niet en is hoger dan de vorige, de notities), het bouwen van het pakket (met alle tests, een paar minuten), de controle van de zip en een samenvatting (versie, tag, commit, de zeven bestanden en de notities). Met `-WhatIf` wordt er geen tag en geen release gemaakt. Klopt alles, draai het dan zonder `-WhatIf`; het script vraagt dan de versie letterlijk in te typen (bijvoorbeeld `0.2.0`) en maakt pas daarna de tag `v0.2.0` en de release met zes bestanden: de zip, het `.sha256`-bestand en de vier scripts die daarin staan (`Install-DeskSlot.ps1`, `DeskSlot.Deploy.psm1`, `Configure-AdfsDeskSlot.ps1` en `DeskSlot.Adfs.psm1`). Zo staat elk bestand uit het `.sha256`-bestand ook los bij de release, en hoeft de ADFS-beheerder de zip niet uit te pakken (release v0.1.0 heeft alleen de eerste vier). Iets anders intypen stopt het script zonder iets te maken.
+Je ziet de controles (elk GESLAAGD of MISLUKT: gh, aangemeld, werkmap schoon, branch `main`, gelijk aan `origin/main`, de versie, de tag bestaat nog niet en is hoger dan de vorige, de notities), het bouwen van het pakket (met alle tests, een paar minuten), de controle van de zip en een samenvatting (versie, tag, commit, de zeven bestanden en de notities). Met `-WhatIf` wordt er geen tag en geen release gemaakt. Klopt alles, draai het dan zonder `-WhatIf`; het script vraagt dan de versie letterlijk in te typen (bijvoorbeeld `0.2.0`) en maakt pas daarna de tag `v0.2.0` en de release met zeven bestanden: de zip, het `.sha256`-bestand en de vijf bestanden die daarin staan (`Install-DeskSlot.ps1`, `DeskSlot.Deploy.psm1`, `Configure-AdfsDeskSlot.ps1`, `DeskSlot.Adfs.psm1` en `instellingen.voorbeeld.psd1`). Zo staat elk bestand uit het `.sha256`-bestand ook los bij de release, en hoeft de ADFS-beheerder de zip niet uit te pakken. Iets anders intypen stopt het script zonder iets te maken.
 
-**Een release downloaden en installeren.** De repository is privé, dus de release ook; downloaden kan alleen aangemeld, op de ontwikkel-VM. In een lege map:
+**Een release downloaden en installeren.** De release staat op de pagina *Releases* van de repository; downloaden kan in een browser zonder account (handleiding installatie, hoofdstuk 5), of met gh in een lege map:
 
 ```
 gh release download v0.2.0

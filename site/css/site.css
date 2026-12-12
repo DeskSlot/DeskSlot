@@ -36,7 +36,6 @@ nav.top ul a:hover { color: var(--fg); }
 .btn { display: inline-block; padding: 12px 22px; border-radius: 8px; font: inherit; font-weight: 700; text-decoration: none; border: 2px solid var(--accent); cursor: pointer; }
 .btn.primary { background: var(--accent); color: var(--accent-fg); }
 .btn.ghost { color: var(--accent); background: transparent; }
-.btn[aria-disabled=true] { opacity: .6; cursor: not-allowed; }
 .btn:disabled { opacity: .45; cursor: default; }
 .note { font-size: .92rem; color: var(--muted); margin-top: 14px; }
 .hero-shot { margin: 0; justify-self: center; }
