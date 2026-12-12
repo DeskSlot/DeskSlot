@@ -1,6 +1,6 @@
 # Handleiding installatie
 
-**Stand:** 10 december 2026, versie 0.2.0. **Voor wie:** de beheerders die de app op een server zetten (AD, Exchange, server, netwerk en applicatie). **Duur:** ongeveer een halve dag, als de gegevens hieronder klaarliggen; het aanvragen van een certificaat of een firewallwijziging kan langer duren.
+**Stand:** 12 december 2026, versie 0.2.0. **Voor wie:** de beheerders die de app op een server zetten (AD, Exchange, server, netwerk en applicatie). **Duur:** ongeveer een halve dag, als de gegevens hieronder klaarliggen; het aanvragen van een certificaat of een firewallwijziging kan langer duren.
 
 **De naam van de app.** In deze handleiding heet de app **DeskSlot**. De site en de app pool in IIS heten standaard ook zo.
 
@@ -90,7 +90,7 @@ Vul deze tabel eerst in. In de opdrachten staan de waarden tussen punthaken; ver
    .\Install-DeskSlot.ps1 -Verify
    ```
    Verwacht: bij *Rechten datamap* staat **OK**. (Met de hand: `icacls <programmamap>\data`; alleen de app pool, Administrators en SYSTEM.)
-4. **Doe één keer een hersteltest met `keys`**: zet een kopie van `data` met `keys` terug op een testserver en log in. *Waarom:* pas dan weet je dat de back-up echt bruikbaar is. De stappen staan in de technische naslag, bij het herstel van een back-up.
+4. **Doe één keer een hersteltest met `keys`**: zet een kopie van `data` met `keys` terug op een testserver en log in. *Waarom:* pas dan weet je dat de back-up echt bruikbaar is. De stappen staan hieronder, bij *Zo herstel je een back-up*.
    Verwacht: je kunt inloggen en de instellingen (ook SSO) zijn er nog.
 
 ## 2. Het serviceaccount maken
@@ -550,10 +550,126 @@ De app draait en je kunt inloggen. Ga verder met de [Handleiding inrichting en o
    & $appcmd start apppool /apppool.name:DeskSlot
    ```
    Verwacht: robocopy eindigt zonder `ERROR`; afsluitcode van robocopy kleiner dan 8.
-2. Alleen als de nieuwe versie de database heeft bijgewerkt (er staat dan een `app-before-migration-…` van vandaag in `data\backup`): zet ook de kopie van de database terug, met de app pool gestopt. Wat sinds de update is ingevoerd, gaat dan verloren. De stappen staan in de technische naslag, bij het herstel van een back-up.
+2. Alleen als de nieuwe versie de database heeft bijgewerkt (er staat dan een `app-before-migration-…` van vandaag in `data\backup`): zet ook de kopie van de database terug, met de app pool gestopt. Wat sinds de update is ingevoerd, gaat dan verloren. Volg *Zo herstel je een back-up* hieronder, met die `app-before-migration-…`.
 3. Controleer met `.\Install-DeskSlot.ps1 -Verify`.
 
 Doe een update niet tijdens een actie.
+
+## Zo herstel je een back-up
+
+**Wie:** serverbeheerder, in een venster zoals in hoofdstuk 5, stap 5 (als administrator, in `<installatiemap>`).
+
+**Wanneer.** Als de database beschadigd is, als er gegevens weg zijn die je terug moet hebben (bijvoorbeeld een dienst die per ongeluk is verwijderd), of als je na een update teruggaat naar de vorige versie en die update de database heeft bijgewerkt. Doe het niet tijdens een actie.
+
+**Wat er verloren gaat.** Alles wat na het moment van de back-up in de app is gebeurd: afspraken, wijzigingen, gebruikers die zich voor het eerst aanmeldden en regels in de auditlog. Het staat daarna alleen nog in de map die je in stap 4 apart zet.
+
+**Mails die twee keer kunnen uitgaan.** De teruggezette database weet niet welke mails de app na het moment van de back-up heeft verstuurd. Daarom kunnen deze mails na het herstel nog een keer uitgaan:
+- de herinneringen die sinds de back-up zijn verstuurd, voor afspraken die nog minstens een uur in de toekomst liggen;
+- de uitnodigingen en herinneringen van een uitnodigingscampagne die sinds de back-up zijn verstuurd: nog in het verzendvenster van vandaag, of op de volgende verzenddag;
+- het dagrapport, als je op dezelfde dag na het tijdstip van het rapport herstelt met een back-up van vóór het versturen;
+- heel soms een mail van *Opnieuw uitnodigen* of van *Annuleren door de balie* die op het moment van de back-up nog wachtte.
+
+Een schakelaar uitzetten of een campagne pauzeren vóór het herstel helpt niet: die instellingen staan in de database en komen met het herstel terug zoals ze op het moment van de back-up waren. Herstel daarom, als het kan, vóór het tijdstip van de herinneringen en vóór het verzendvenster van een lopende campagne.
+
+**Waar de kopieën staan.** In de map `backup` van de datamap (standaard `<programmamap>\data\backup`). De app maakt ze zelf:
+
+| Naam | Wanneer | Bewaard |
+|---|---|---|
+| `app-daily-<datum>-<tijd>.db` | Elke dag (standaard om 01:30) en bij **Nu back-up maken** | 14 dagen |
+| `app-before-migration-<datum>-<tijd>.db` | Vlak voordat een nieuwe versie de database bijwerkt | 30 dagen |
+| `app-before-update-<datum>-<tijd>.db` | Bij `-Update`, vóór de nieuwe bestanden; soms met een `….db-wal` en `….db-shm` ernaast | 30 dagen |
+
+Kies bij voorkeur een kopie uit `backup`: die is altijd heel. Het bestand `app.db` zelf kan in een back-up van de server halverwege een schrijfactie zijn gekopieerd. Heb je alleen de back-up van de server (bijvoorbeeld omdat de schijf weg is), haal daaruit dan de hele datamap terug naar een tijdelijke map en kies een kopie uit de map `backup` daarin.
+
+1. Vul de mappen in (heb je bij de installatie een aparte datamap gekozen, vul dan die in):
+   ```
+   $prog = '<programmamap>'
+   $data = "$prog\data"
+   $appcmd = "$env:windir\System32\inetsrv\appcmd.exe"
+   ```
+2. Stop de app pool en kijk of het werkproces weg is.
+   ```
+   & $appcmd stop apppool /apppool.name:DeskSlot
+   & $appcmd list wp
+   ```
+   Verwacht: de eerste regel zegt dat de app pool is gestopt; de tweede toont geen regel met `applicationPool:DeskSlot`.
+   **Gaat het mis?** Staat die regel er nog, wacht dan een paar seconden en draai de tweede regel opnieuw. Vanaf nu is de site niet bereikbaar.
+3. Kies de kopie.
+   ```
+   Get-ChildItem -LiteralPath "$data\backup" | Sort-Object Name
+   ```
+   Verwacht: een lijst met de kopieën van de tabel hierboven. Kies de kopie met deze regel en noteer de naam:
+   - **Ga je terug naar de vorige versie van de app?** Zet dan eerst die versie terug (*Zo update je later*, *Terug naar de vorige versie*, stap 1) en kies daarna de `app-before-update-…` of de `app-before-migration-…` van de dag van de update.
+   - **In alle andere gevallen:** de nieuwste `app-daily-…`. De huidige versie van de app blijft staan.
+4. Zet de huidige database apart, met `app.db-wal` en `app.db-shm` erbij. *Waarom:* die twee horen bij de huidige database. Blijven ze naast de teruggezette database staan, dan kan de app ze daarop toepassen en hem beschadigen.
+   ```
+   $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+   $apart = "$data\voor-herstel-$stamp"
+   New-Item -ItemType Directory -Path $apart | Out-Null
+   foreach ($f in 'app.db', 'app.db-wal', 'app.db-shm') {
+     $p = Join-Path $data $f
+     if (Test-Path -LiteralPath $p) { Move-Item -LiteralPath $p $apart }
+   }
+   Get-ChildItem -LiteralPath $data -Filter 'app.db*'
+   ```
+   Verwacht: de laatste opdracht toont niets. De huidige database staat nu in `$apart`; niets is weggegooid.
+   **Gaat het mis?** Een melding dat een bestand in gebruik is: de app pool draait nog. Doe stap 2 opnieuw.
+5. Zet de kopie terug als `app.db`. Vul de naam uit stap 3 in.
+   ```
+   $kopie = '<naam uit stap 3>'
+   $bron = "$data\backup\$kopie"
+   Copy-Item -LiteralPath $bron -Destination "$data\app.db"
+   foreach ($s in '-wal', '-shm') {
+     if (Test-Path -LiteralPath "$bron$s") {
+       Copy-Item -LiteralPath "$bron$s" -Destination "$data\app.db$s"
+     }
+   }
+   Get-ChildItem -LiteralPath $data -Filter 'app.db*'
+   ```
+   Verwacht: `app.db`, en alleen bij een `app-before-update-…` soms ook `app.db-wal` en `app.db-shm` (die horen dan bij die kopie). De kopie zelf blijft in `backup` staan.
+   **Gaat het mis?** "Cannot find path": de naam klopt niet. Kopieer hem uit de lijst van stap 3.
+6. Kijk of de map `keys` er is. Laat hem staan zoals hij is.
+   ```
+   Get-ChildItem -LiteralPath "$data\keys"
+   ```
+   Verwacht: een of meer `.xml`-bestanden.
+   **Gaat het mis?** Is de map weg of leeg (bijvoorbeeld na het verlies van de schijf), zet hem dan terug uit **dezelfde** back-up van de server als de database. Zet `keys` nooit terug van een andere server. Vul de tijdelijke map in waarin je de datamap uit de back-up hebt teruggehaald:
+   ```
+   $terug = '<tijdelijke map>'
+   Copy-Item -LiteralPath "$terug\keys" -Destination $data -Recurse
+   ```
+   Is er geen `keys` van deze server meer, dan maakt de app een nieuwe sleutel en start gewoon. Iedereen moet dan opnieuw aanmelden, en het SSO-geheim is niet meer te lezen: zie *Daarna*.
+7. Start de app pool.
+   ```
+   & $appcmd start apppool /apppool.name:DeskSlot
+   ```
+   Verwacht: een melding dat de app pool is gestart.
+8. Controleer de installatie, ook de rechten. De teruggezette bestanden krijgen de rechten van de datamap.
+   ```
+   .\Install-DeskSlot.ps1 -Verify
+   ```
+   Verwacht: "Resultaat: geslaagd (20 van 20)." met bij *Rechten datamap* en *Gezondheid* **OK**.
+   **Gaat het mis?** *Rechten datamap* MISLUKT: draai de installatie opnieuw (hoofdstuk 6); die zet de rechten. *Gezondheid* MISLUKT: de app kan de database niet gebruiken; kijk of je stap 4 en 5 goed hebt gedaan.
+9. Meld je aan op `https://<hostnaam>/admin/`. Kijk of de afspraken en instellingen van de dag van de kopie er zijn.
+    Verwacht: je kunt inloggen; wat na de back-up is veranderd, is weg.
+10. Kijk of de database weer in de gewone stand staat.
+    ```
+    Get-ChildItem -LiteralPath $data -Filter 'app.db*'
+    ```
+    Verwacht: `app.db`, `app.db-wal` en `app.db-shm`.
+    **Gaat het mis?** Zie je alleen `app.db`, open dan de pagina *Instellingen* en draai de opdracht opnieuw. Staan ze er dan nog niet, zoek dan in het logboek *Toepassing* (bron **.NET Runtime**) naar "De database kon niet in de WAL-modus worden gezet". De app werkt ook zo, maar trager als veel mensen tegelijk boeken.
+11. Ruim op als alles werkt. **Let op: dit verwijdert de database van vóór het herstel definitief.** Wacht daarmee tot je zeker weet dat je hem niet meer nodig hebt.
+    ```
+    Remove-Item -LiteralPath $apart -Recurse
+    ```
+    Werk je in een nieuw venster, vul dan het volledige pad van de map `voor-herstel-…` in plaats van `$apart` in.
+
+**Daarna.**
+- **Opnieuw aanmelden is geen fout.** Beheerders en baliemedewerkers moeten meestal opnieuw aanmelden: met SSO via **Aanmelden met SSO**, een lokale beheerder met zijn wachtwoord. Een gebruiker die zich pas na de back-up voor het eerst aanmeldde, bestaat in de teruggezette database niet en meldt zich gewoon opnieuw aan. Wie al in de back-up stond, blijft aangemeld.
+- **Was `keys` weg (stap 6)?** Dan moet iedereen opnieuw aanmelden. Lokale beheerders houden hun wachtwoord. SSO staat uit met een melding op de pagina *SSO*: voer daar het clientgeheim opnieuw in (uit de wachtwoordkluis, of vraag de ADFS-beheerder een nieuw), klik op **Verbinding testen** en zet SSO weer aan.
+- **De agenda van de balie loopt uit de pas.** Afspraken die na de back-up zijn gemaakt, staan nog in de agenda van de balie-postbus en bij de gebruiker, maar niet meer in de app. Een afspraak die na de back-up is geannuleerd, staat weer in de app. De app herstelt dat niet zelf. Vergelijk voor de komende dagen de pagina *Afspraken* met de agenda van de balie-postbus, en vraag de gebruikers van afspraken die niet meer in de app staan om opnieuw te boeken.
+- **Campagnes:** kijk op de pagina *Campagnes*, tabblad *Deelnemers*, wie na het herstel een mail kreeg; die gebruikers hebben mogelijk twee dezelfde mails gekregen.
+- **Back-up:** op de pagina *Instellingen*, blok *Back-up*, kan *Laatste back-up* ouder zijn dan de kopie; die regel komt uit de teruggezette database. Ontbreekt een back-up van de laatste dag, dan maakt de app er na ongeveer 2 minuten zelf een.
 
 ## Zo verwijder je alles
 
@@ -641,4 +757,5 @@ Doe een update niet tijdens een actie.
 - De verbindingen voor het netwerkteam: [Netwerkbenodigheden](NETWERKBENODIGHEDEN.md).
 - Inrichten en overdragen: [Handleiding inrichting en overdracht](HANDLEIDING-INRICHTING-EN-OVERDRACHT.md).
 - ADFS: de [ADFS-handleiding](INSTRUCTIES-ADFS.md).
-- Alle technische details (ook een pakket zelf bouwen, de installatie met de hand, back-up en herstel): de [technische naslag](TECHNISCHE-NASLAG.md).
+- Een back-up terugzetten: het stuk *Zo herstel je een back-up* hierboven.
+- Alle technische details (ook een pakket zelf bouwen, de installatie met de hand, de achtergrond van back-up en herstel): de [technische naslag](TECHNISCHE-NASLAG.md).

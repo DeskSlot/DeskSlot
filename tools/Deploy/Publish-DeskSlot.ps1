@@ -18,6 +18,8 @@
       deskslot-<versie>-<commit>.zip.sha256  de controlesommen van de zip en van de scripts hieronder
       Install-DeskSlot.ps1 en DeskSlot.Deploy.psm1   het uitrolscript voor de server
       deskslot-<versie>-<commit>\             de uitgepakte publicatie (om lokaal te proberen)
+      testuitslag-<datum-tijd>\               de uitslag van dotnet test: per testproject een .trx-bestand, met bij
+                                             een mislukte test de foutmelding en de stack trace
     Breng de zip, het .sha256-bestand en de twee scripts via het interne kanaal naar de server.
 
 .PARAMETER OutputFolder
@@ -78,7 +80,11 @@ try {
     Info 'Nee.'
 
     Step 'Tests (dotnet test)'
-    if ((Invoke-Native 'dotnet' @('test', 'DeskSlot.slnx', '--nologo', '-v', 'q')) -ne 0) { Fail 'Niet alle tests zijn geslaagd.' }
+    # The console shows only the summary; the TRX files keep the message and stack trace of every failed test.
+    $testResults = Get-TestResultsFolder -OutputFolder $OutputFolder -Now (Get-Date)
+    $testArgs = @('test', 'DeskSlot.slnx', '--nologo', '-v', 'q', '--logger', 'trx', '--results-directory', $testResults)
+    if ((Invoke-Native 'dotnet' $testArgs) -ne 0) { Fail (Get-TestFailedText -TestResults $testResults) }
+    Info "Testuitslag: $testResults"
 
     Step 'Offline-controle van wwwroot'
     $wwwroot = Join-Path $repo 'src\DeskSlot.Web\wwwroot'
@@ -166,6 +172,7 @@ try {
     Step 'Klaar'
     Info "Pakket:        $zip ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB)"
     Info "Controlesom:   $sha"
+    Info "Testuitslag:   $testResults"
     $lines | ForEach-Object { Info "   $_" }
     Info "Uitrolscript:  $(Join-Path $OutputFolder 'Install-DeskSlot.ps1') (met DeskSlot.Deploy.psm1)"
     Info "ADFS-script:   $(Join-Path $OutputFolder 'Configure-AdfsDeskSlot.ps1') (met DeskSlot.Adfs.psm1; voor de ADFS-server, INSTRUCTIES-ADFS 10)"

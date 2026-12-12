@@ -913,6 +913,19 @@ function Get-PackageName {
     return "deskslot-$Version-$ShortCommit"
 }
 
+function Get-TestResultsFolder {
+    # The results of dotnet test go next to the package, outside the repository, in a folder with date and time,
+    # so a later run never overwrites them.
+    param([Parameter(Mandatory)][string]$OutputFolder, [Parameter(Mandatory)][datetime]$Now)
+    return [System.IO.Path]::Combine($OutputFolder, ('testuitslag-{0:yyyyMMdd-HHmmss}' -f $Now))
+}
+
+function Get-TestFailedText {
+    # The final line when a test fails: where the message and stack trace are.
+    param([Parameter(Mandatory)][string]$TestResults)
+    return "Niet alle tests zijn geslaagd. De foutmeldingen staan in de testuitslag: $TestResults (per testproject een .trx-bestand; zoek op outcome=`"Failed`")."
+}
+
 # ---------------------------------------------------------------- offline check
 
 # The same pattern and reviewed exceptions as tests/DeskSlot.Tests/OfflineTests.cs (a test keeps them equal).

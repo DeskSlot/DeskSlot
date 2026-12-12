@@ -62,7 +62,7 @@ Waarom: `AppDbContext.IsActivePerServiceViolation` herkent "deze gebruiker heeft
 Quill staat als los bestand in `wwwroot/lib/quill` en wordt **niet** door de .NET-controles of door Dependabot gezien. Controleer het met de hand:
 
 1. Kijk op [github.com/slab/quill/releases](https://github.com/slab/quill/releases) of er een nieuwere versie is dan 2.0.3.
-2. Kijk op [github.com/slab/quill/security](https://github.com/slab/quill/security) of er beveiligingsmeldingen zijn.
+2. Kijk op [github.com/slab/quill/security](https://github.com/slab/quill/security) of er beveiligingsmeldingen zijn. Doe dat bij elke pakketronde, ook als GitHub niets meldt: een melding over Quill die in GitHub is afgewezen (bijvoorbeeld als *Vulnerable code is not actually used*), komt niet vanzelf terug als er een gepatchte versie uitkomt. Quill lijkt niet meer onderhouden te worden (de laatste versie, 2.0.3, is ongeveer een jaar oud); kijk daarom ook of de editor in de nieuwste Edge nog goed werkt.
 3. Controleer of het bestand niet ongemerkt is veranderd. De SHA-256 in THIRD-PARTY.md hoort bij het bestand **zoals het in Git staat**. Staat Git op deze computer op `core.autocrlf=true` (gangbaar op Windows), dan zet Git bij het uitpakken de regeleinden om en geeft `Get-FileHash` op de werkkopie een andere uitkomst, terwijl er niets veranderd is. Controleer daarom de versie in Git, in de projectmap:
    ```
    git cat-file blob HEAD:src/DeskSlot.Web/wwwroot/lib/quill/quill.js > $env:TEMP\quill-check.js; Get-FileHash $env:TEMP\quill-check.js

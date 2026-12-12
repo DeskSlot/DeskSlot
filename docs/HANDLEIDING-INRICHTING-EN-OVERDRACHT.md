@@ -1,6 +1,6 @@
 # Handleiding inrichting en overdracht
 
-**Stand:** 9 december 2026, versie 0.2.0. **Voor wie:** de applicatiebeheerder die de app na de installatie inricht, met de Exchange- en AD-beheerder voor hoofdstuk 4. **Duur:** ongeveer een dag, verspreid over de week (Exchange past rechten pas na een kwartier toe; de back-up loopt 's nachts).
+**Stand:** 12 december 2026, versie 0.2.0. **Voor wie:** de applicatiebeheerder die de app na de installatie inricht, met de Exchange- en AD-beheerder voor hoofdstuk 4. **Duur:** ongeveer een dag, verspreid over de week (Exchange past rechten pas na een kwartier toe; de back-up loopt 's nachts).
 
 **De naam van de app.** In deze handleiding heet de app **DeskSlot**.
 
@@ -251,7 +251,7 @@ Met het filter aan bewaart de app bij elke afspraak de middelen waarvoor de dien
 
 | Wat | Klaar |
 |---|---|
-| Een **herstel** van een back-up geoefend op een testserver (zie de [technische naslag](TECHNISCHE-NASLAG.md), kopje "Back-up en herstel"). Weet dat beheerders en soms gebruikers daarna opnieuw moeten inloggen, en zet het dagrapport vóór een herstel uit | ☐ |
+| Een **herstel** van een back-up geoefend op een testserver (zie de [Handleiding installatie](HANDLEIDING-INSTALLATIE.md), kopje "Zo herstel je een back-up"). Weet dat beheerders en soms gebruikers daarna opnieuw moeten inloggen, en dat herinneringen, campagnemails en soms het dagrapport na een herstel twee keer kunnen uitgaan | ☐ |
 | `-Verify` van het uitrolscript: "Resultaat: geslaagd (20 van 20).", ook *App pool* en *Eén proces* (één werkproces, geen overlappende recycle) | ☐ |
 | Een **testboeking** van begin tot eind: boeken, de uitnodiging ontvangen, de herinnering ontvangen, aanwezigheid vastleggen, een PDF maken | ☐ |
 | Een proefboeking door een paar mensen tegelijk op dezelfde tijd: het aantal blijft binnen de plekken | ☐ |
@@ -313,6 +313,7 @@ Met het filter aan bewaart de app bij elke afspraak de middelen waarvoor de dien
 - De installatie: de [Handleiding installatie](HANDLEIDING-INSTALLATIE.md).
 - De verbindingen: [Netwerkbenodigheden](NETWERKBENODIGHEDEN.md).
 - ADFS: de [ADFS-handleiding](INSTRUCTIES-ADFS.md).
-- Alle details (Exchange, back-up en herstel, de bewaking): de [technische naslag](TECHNISCHE-NASLAG.md).
+- Een back-up terugzetten: de [Handleiding installatie](HANDLEIDING-INSTALLATIE.md), kopje "Zo herstel je een back-up".
+- Alle details (Exchange, de achtergrond van back-up en herstel, de bewaking): de [technische naslag](TECHNISCHE-NASLAG.md).
 - Het dagelijks beheer: de [Handleiding functioneel beheer](HANDLEIDING-FUNCTIONEEL-BEHEER.md).
 - Het werk aan de balie: de [Handleiding balie](HANDLEIDING-BALIE.md).

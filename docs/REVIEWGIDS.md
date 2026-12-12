@@ -40,7 +40,7 @@ Geheimen staan alleen versleuteld in de database; de bescherming is de rechten o
 - **Limieten** per adres gelden voor iedereen samen (één script kan de SSO-aanmelding een minuut dichtzetten; vóór de aanmelding is er geen persoon), en ze staan in het geheugen, leeg na een recycle; de blokkade na vijf foute wachtwoorden staat in de database (TO 13.3, *Limieten*).
 - **Afmelden** wist alleen de cookie; een gekopieerde cookie geldt tot de inactiviteit of de absolute duur (TO 5.7, *Afmelden*).
 - **Adressen van koppelingen** (EWS, SSO, TOPdesk) hebben geen lijst met toegestane hosts; alleen beheerders stellen ze in. ***Nu mailen*** gaat naar een getypt adres binnen de toegestane domeinen.
-- **Een mail kan twee keer uitgaan:** het dagrapport na een herstel op de dag zelf, en een mail na een crash (TO 14.4, *Herstel*).
+- **Een mail kan twee keer uitgaan:** na een herstel de herinneringen, de campagnemails en het dagrapport van de dag zelf die na de back-up al waren verstuurd, en een mail na een crash (TO 14.4, *Herstel*).
 - **Onderdelen:** PDFsharp en MigraDoc vast op 6.2.4, de laatste MIT-versie, jaarlijks herzien; Quill 2.0.3 heeft een gemeld XSS-lek in `getSemanticHTML()`, dat de app niet gebruikt (THIRD-PARTY.md).
 - **Toegangsregels** worden vóór het boekslot gecontroleerd: een regel die precies tegelijk wijzigt, kan een boeking nog net laten doorgaan.
 - **Het pakket** wordt na de controlesom nog twee keer geopend; wie schrijfrechten op de pakketmap heeft, kan het daartussen vervangen.

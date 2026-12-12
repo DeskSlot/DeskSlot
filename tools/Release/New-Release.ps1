@@ -204,7 +204,7 @@ $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
 Push-Location $Repository
 try { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $PublishScript -OutputFolder $OutputFolder 2>&1 | ForEach-Object { Write-Host "   | $_" } }
 finally { Pop-Location; $ErrorActionPreference = $old }
-if ($LASTEXITCODE -ne 0) { Stop-Release 'Het pakket is niet gebouwd (zie hierboven).' }
+if ($LASTEXITCODE -ne 0) { Stop-Release "Het pakket is niet gebouwd (zie hierboven). Mislukte een test, dan staat de foutmelding in de map testuitslag-… in $OutputFolder." }
 
 Step 'Het pakket controleren'
 $zips = @(Get-ChildItem -LiteralPath $OutputFolder -Filter "deskslot-$version-*.zip" -File)

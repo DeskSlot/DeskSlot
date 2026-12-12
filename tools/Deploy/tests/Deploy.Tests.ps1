@@ -336,6 +336,14 @@ Test 'Pakketnaam: versie en korte commit, en het publicatiescript gebruikt de ve
     Should-Match 'Test-PackageZip -ZipPath \$zip' $publish
     Should-BeFalse ($publish -match "yyyy\.MM\.dd") 'geen datum meer als versie'
 }
+Test 'Testuitslag: een map met datum en tijd naast het pakket, en de eindregel noemt hem' {
+    $folder = Get-TestResultsFolder -OutputFolder 'C:\Uitvoer' -Now ([datetime]'2026-12-12 09:05:07')
+    Should-Be 'C:\Uitvoer\testuitslag-20261212-090507' $folder
+    Should-Match ([regex]::Escape($folder)) (Get-TestFailedText -TestResults $folder)
+    $publish = [System.IO.File]::ReadAllText((Join-Path $deploy 'Publish-DeskSlot.ps1'))
+    Should-Match ([regex]::Escape("'--logger', 'trx', '--results-directory', `$testResults")) $publish
+    Should-Match ([regex]::Escape('Fail (Get-TestFailedText -TestResults $testResults)')) $publish
+}
 Test 'Manifest: de versie en de pakketnaam staan erin' {
     $m = New-PackageManifest -Version '0.1.0' -Commit ('a' * 40) -CommitDate 'x' -Built $now -TargetRuntime '10.0.0' -TestedRuntime '10.0.12' -PdfLibrary 'p' -FileCount 1 -Package 'deskslot-0.1.0-aaaaaaa'
     $back = ($m | ConvertTo-Json -Depth 4) | ConvertFrom-Json
