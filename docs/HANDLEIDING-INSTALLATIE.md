@@ -613,6 +613,7 @@ Kies bij voorkeur een kopie uit `backup`: die is altijd heel. Het bestand `app.d
    Get-ChildItem -LiteralPath $data -Filter 'app.db*'
    ```
    Verwacht: de laatste opdracht toont niets. De huidige database staat nu in `$apart`; niets is weggegooid.
+   **Draai deze stap één keer.** Een tweede keer maakt een nieuwe, lege map, en dan wijst `$apart` daarnaar; de huidige database staat in de eerste map. Is dat gebeurd, bekijk dan de mappen met `Get-ChildItem -LiteralPath $data -Directory -Filter 'voor-herstel-*'` en gebruik in stap 11 het volledige pad van de map met `app.db` erin.
    **Gaat het mis?** Een melding dat een bestand in gebruik is: de app pool draait nog. Doe stap 2 opnieuw.
 5. Zet de kopie terug als `app.db`. Vul de naam uit stap 3 in.
    ```
