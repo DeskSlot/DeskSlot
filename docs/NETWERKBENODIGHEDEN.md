@@ -1,6 +1,6 @@
 # Netwerkbenodigheden
 
-**Stand:** 8 december 2026, versie 0.2.0. **Voor wie:** het netwerk- en firewallteam. **Duur:** lezen en invullen ongeveer een half uur.
+**Stand:** 18 december 2026, versie 0.2.0. **Voor wie:** het netwerk- en firewallteam. **Duur:** lezen en invullen ongeveer een half uur.
 
 **De naam van de app.** In dit document heet de app **DeskSlot**.
 
@@ -10,7 +10,7 @@
 - De server praat zelf alleen met **ADFS** (inloggen) en **Exchange** (de agenda en e-mail, via EWS), en met de domeincontrollers en de interne CA zoals elk domeinlid.
 - Gebruikt de organisatie de **TOPdesk-koppeling**, dan praat de server ook met de **TOPdesk-API**, ook als TOPdesk in de cloud staat (regel 6a). Dat is de enige verbinding naar buiten.
 - **Geen** LDAP-zoekopdrachten, **geen** SMTP en verder **geen** internet vanaf de app.
-- Werkplekken praten alleen met de IIS-server en met ADFS. E-mail naar andere organisaties loopt via Exchange, niet via de app.
+- Werkplekken praten alleen met de IIS-server en met ADFS. De vaste beheerwerkplekken of beheerservers van de beheerders en de balie komen **rechtstreeks** bij de IIS-server en ADFS, niet via de ZTNA-firewall (regel 1a en 2a). E-mail naar andere organisaties loopt via Exchange, niet via de app.
 
 ## Gegevens die je nodig hebt
 
@@ -32,7 +32,9 @@ Vul de hostnamen en IP-adressen in. De rest van dit document gebruikt de plaatsh
 | Nr | Van | Naar | Poort | Waarvoor |
 |---|---|---|---|---|
 | 1 | Werkplekken en de ZTNA-firewall | `<iis-server>` | TCP 443 | De app (https). Poort 80 is niet nodig: de site heeft geen http |
+| 1a | `<beheer-vlan>` | `<iis-server>` | TCP 443 | Het beheer (`/admin/`) en het werk van de balie, rechtstreeks, niet via de ZTNA-firewall. Zonder deze regel hebben beheerders en baliemedewerkers nergens rechten, want via de firewall ziet de app het adres van de firewall |
 | 2 | Werkplekken en de ZTNA-firewall | `<adfs>` | TCP 443 | Inloggen: de browser wordt naar ADFS gestuurd en terug |
+| 2a | `<beheer-vlan>` | `<adfs>` | TCP 443 | Aanmelden met SSO vanaf de beheerwerkplekken of beheerservers, als dat nog niet openstaat |
 | 3 | `<iis-server>` | `<adfs>` | TCP 443 | De app haalt de instellingen en sleutels van ADFS op en wisselt de aanmelding in voor een token |
 | 4 | `<iis-server>` | `<ews-hostnaam>` | TCP 443 | De agenda en e-mail via EWS (`/EWS/Exchange.asmx`). Autodiscover gebruikt de app niet |
 | 5 | `<iis-server>` | `<dc>` | TCP en UDP 88 | Kerberos: een ticket voor `HTTP/<ews-hostnaam>`. Zonder ticket doet de app geen enkele aanroep naar Exchange |
@@ -73,7 +75,7 @@ Dit is het gewone verkeer van een domeinlid; de app zelf heeft het niet extra no
 Een ZTNA-firewall of proxy geeft vaak alleen zijn **eigen IP-adres** door, geen adres van de werkplek en geen `X-Forwarded-For`. De app vertrouwt ook geen doorgegeven adreskoppen. Gevolgen:
 
 - Voor de app hebben **alle gebruikers achter de ZTNA-firewall hetzelfde adres**. De limiet per adres (20.000 verzoeken per minuut) geldt voor hen samen; dat is ruim genoeg.
-- De app beperkt **lokaal inloggen en de rechten van beheerders en baliemedewerkers** tot een IP-bereik (`<beheer-vlan>`). Dat werkt alleen voor werkplekken die **rechtstreeks** bij de server komen, niet via de ZTNA-firewall. Laat beheerders en baliemedewerkers daarom werken via vaste beheerwerkplekken of beheerservers die rechtstreeks bij de server komen, en zet alleen die adressen in het bereik. Zet het adres van de firewall nooit in dat bereik; anders is de beperking voor iedereen achter de firewall open.
+- De app beperkt **lokaal inloggen en de rechten van beheerders en baliemedewerkers** tot een IP-bereik (`<beheer-vlan>`). Dat werkt alleen voor werkplekken die **rechtstreeks** bij de server komen, niet via de ZTNA-firewall. Laat beheerders en baliemedewerkers daarom werken via vaste beheerwerkplekken of beheerservers die rechtstreeks bij de server komen, en zet alleen die adressen in het bereik. Zet het adres van de firewall nooit in dat bereik; anders is de beperking voor iedereen achter de firewall open. Het netwerk kan `/admin/` niet apart afschermen, want het is dezelfde site op dezelfde poort als de gebruikerspagina; de afscherming doet de IP-beperking in de app, en die werkt alleen als regel 1a bestaat.
 - Gewone gebruikers die een afspraak maken, worden niet beperkt.
 
 ## Open vragen voor het netwerkteam
@@ -81,7 +83,7 @@ Een ZTNA-firewall of proxy geeft vaak alleen zijn **eigen IP-adres** door, geen 
 1. Komen gebruikers via de ZTNA-firewall ook bij ADFS? Rechtstreeks of via een ADFS-proxy (WAP)?
 2. Staat het EWS-adres van Exchange op een load balancer, en wat is de hostnaam (`<ews-hostnaam>`)?
 3. Waar staan de adressen voor de intrekkingslijst (CRL) en OCSP van de interne CA?
-4. Vanaf welke vaste beheerwerkplekken of beheerservers werken de beheerders en de balie, komen die rechtstreeks bij de webserver (niet via de ZTNA-firewall), en met welke adressen?
+4. Vanaf welke vaste beheerwerkplekken of beheerservers werken de beheerders en de balie, komen die rechtstreeks bij de webserver (niet via de ZTNA-firewall), en met welke adressen? Die adressen zijn `<beheer-vlan>` in regel 1a en 2a.
 5. Wordt de app pool een gMSA of een gewoon serviceaccount? Bij een gMSA moet de server het wachtwoord bij de domeincontroller kunnen ophalen (regel 7).
 6. Alleen met de TOPdesk-koppeling: wat is `<topdesk-host>`, mag de server daar rechtstreeks heen (regel 6a, zonder proxy), en doet de firewall TLS-inspectie op die verbinding? Bij TLS-inspectie ziet de app het certificaat van de firewall; dan moet het basiscertificaat daarvan op de server staan.
 
