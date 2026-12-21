@@ -9,7 +9,10 @@ public enum SsoSecretStatus { NotSet, Set, Unreadable }
 
 public sealed record SsoStoredState(SsoPortalOptions Options, SsoSecretStatus Secret, string? SecretValue);
 
-public sealed record SsoSaveResult(bool Ok, List<string> Errors, bool NeedsIdentityConfirmation = false, int LinkedUsers = 0, string Changes = "");
+/// <param name="SecretWiped">Another address of the provider wiped the stored secret.</param>
+/// <param name="TurnedOff">Another address of the provider switched SSO off.</param>
+public sealed record SsoSaveResult(bool Ok, List<string> Errors, bool NeedsIdentityConfirmation = false, int LinkedUsers = 0, string Changes = "",
+    bool SecretWiped = false, bool TurnedOff = false);
 
 /// <summary>
 /// The SSO settings of the admin portal: the options as JSON under the Settings key
@@ -117,6 +120,15 @@ public sealed class SsoSettings
 
         var stored = await GetAsync();
         var before = stored?.Options ?? initial;
+        // Another address of the provider: the stored secret must never go to that other server. Only an address
+        // saved before counts (not the first save, not the initial values from the configuration), compared like
+        // the issuer check (a final slash and case do not count). Without a new secret the stored one is wiped and SSO
+        // goes off; a new secret in the same save is kept, and then the rule below decides as always: SSO is on only
+        // after a successful test with the new address.
+        var oldAuthority = SsoPortalRules.NormalizeAuthority(stored?.Options.Authority);
+        var otherAddress = oldAuthority.Length > 0 && !string.Equals(oldAuthority, input.Authority, StringComparison.OrdinalIgnoreCase);
+        var wipe = otherAddress && newSecret is null && stored!.Secret != SsoSecretStatus.NotSet;
+        if (otherAddress && newSecret is null) input.Enabled = false;
         initialSecret = string.IsNullOrWhiteSpace(initialSecret) ? null : initialSecret;
         var secretAvailable = newSecret is not null || stored?.Secret == SsoSecretStatus.Set || (stored is null && initialSecret is not null);
         if (input.Enabled && errors.Count == 0)
@@ -132,8 +144,11 @@ public sealed class SsoSettings
 
         var changes = new AuditChanges();
         if (stored is null) changes.Note(AuditSsoFields.FirstSave);
+        var turnedOff = otherAddress && before.Enabled && !input.Enabled;
         foreach (var (a, b) in before.AuditValues().Zip(input.AuditValues()))
-            if (!Equals(a.Value, b.Value)) changes.Change(a.Field, a.Value, b.Value);
+            if (!Equals(a.Value, b.Value) && !(turnedOff && a.Field == AuditSsoFields.Enabled)) changes.Change(a.Field, a.Value, b.Value);
+        if (wipe) changes.Note(AuditSsoFields.SecretWipedAddress);
+        if (turnedOff) changes.Note(AuditSsoFields.TurnedOffAddress);
 
         await using var db = await _factory.CreateDbContextAsync();
         await using var tx = await db.Database.BeginTransactionAsync();
@@ -144,13 +159,14 @@ public sealed class SsoSettings
             await Upsert(db, SecretKey, _protector.Protect(SecretName, secretToStore));
             if (newSecret is not null) Audit.Add(db, who, AuditEvents.SsoSecretChanged());
         }
+        if (wipe && await db.Settings.FirstOrDefaultAsync(s => s.Key == SecretKey) is { } secretRow) db.Settings.Remove(secretRow);
         if (identityChange) Audit.Add(db, who, AuditEvents.SsoIdentityChanged(linked));
         var e = AuditEvents.SsoSettingsChanged(changes);
         var details = changes.Count == 0 ? SsoPortalTexts.NoChanges : e.Text;
         if (changes.Count > 0) Audit.Add(db, who, e);
         await db.SaveChangesAsync();
         await tx.CommitAsync();
-        return new(true, new(), Changes: details);
+        return new(true, new(), Changes: details, SecretWiped: wipe, TurnedOff: turnedOff);
     }
 
     /// <summary>

@@ -1,6 +1,6 @@
 # Handleiding inrichting en overdracht
 
-**Stand:** 12 december 2026, versie 0.2.0. **Voor wie:** de applicatiebeheerder die de app na de installatie inricht, met de Exchange- en AD-beheerder voor hoofdstuk 4. **Duur:** ongeveer een dag, verspreid over de week (Exchange past rechten pas na een kwartier toe; de back-up loopt 's nachts).
+**Stand:** 12 december 2026, versie 0.2.1. **Voor wie:** de applicatiebeheerder die de app na de installatie inricht, met de Exchange- en AD-beheerder voor hoofdstuk 4. **Duur:** ongeveer een dag, verspreid over de week (Exchange past rechten pas na een kwartier toe; de back-up loopt 's nachts).
 
 **De naam van de app.** In deze handleiding heet de app **DeskSlot**.
 

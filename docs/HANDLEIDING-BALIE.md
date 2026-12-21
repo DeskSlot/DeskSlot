@@ -1,6 +1,6 @@
 # Handleiding balie
 
-**Stand:** 8 december 2026, versie 0.2.0. **Voor wie:** baliemedewerkers die de afspraken van een dag afhandelen. **Duur:** ongeveer een half uur lezen; daarna gebruik je hem als naslag.
+**Stand:** 8 december 2026, versie 0.2.1. **Voor wie:** baliemedewerkers die de afspraken van een dag afhandelen. **Duur:** ongeveer een half uur lezen; daarna gebruik je hem als naslag.
 
 **De naam van de app.** In deze handleiding heet de app DeskSlot. Je organisatie kan een andere naam gebruiken.
 

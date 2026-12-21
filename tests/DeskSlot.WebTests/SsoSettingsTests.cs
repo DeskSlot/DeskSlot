@@ -87,6 +87,26 @@ public class SsoPortalTests : IClassFixture<SsoPortalApp>
     }
 
     [Fact]
+    public async Task Another_address_of_the_provider_wipes_the_secret_switches_sso_off_and_says_so()
+    {
+        var admin = await AdminSession.LoginAsync(_app, "ssoanderadres");
+        await SsoPortal.EnableAsync(admin);
+        var r = await SsoPortal.Save(admin, SsoPortal.Options(true, authority: "https://andere-aanbieder.voorbeeld.nl/adfs"));
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        var body = (await r.Content.ReadFromJsonAsync<JsonObject>())!;
+        Assert.True((bool)body["secretWiped"]!);
+        Assert.True((bool)body["turnedOff"]!);
+        Assert.Equal(SsoPortalTexts.SecretWipedAddress, (string)body["message"]!);
+        var state = await SsoPortal.State(admin);
+        Assert.NotEqual("On", (string)state["state"]!);
+        Assert.NotEqual("set", (string)state["secret"]!);
+        Assert.Contains(await SsoPortal.Audit(_app), a => a.Details.Contains(AuditTexts.SsoSecretWipedAddress));
+        // Back to the old address: off and without a secret until it is entered and tested again.
+        Assert.Equal(HttpStatusCode.OK, (await SsoPortal.Save(admin, SsoPortal.Options(false))).StatusCode);
+        await SsoPortal.EnableAsync(admin);
+    }
+
+    [Fact]
     public async Task The_secret_is_never_returned_logged_or_audited_and_is_stored_encrypted()
     {
         var admin = await AdminSession.LoginAsync(_app, "ssogeheim");

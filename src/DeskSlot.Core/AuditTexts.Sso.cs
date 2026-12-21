@@ -28,6 +28,8 @@ public static class AuditSsoFields
 {
     public const string FirstSave = "sso.first-save";
     public const string TurnedOffNoSecret = "sso.turned-off-no-secret";
+    public const string SecretWipedAddress = "sso.secret-wiped-address";
+    public const string TurnedOffAddress = "sso.turned-off-address";
     public const string Enabled = "sso.enabled";
     public const string Authority = "sso.authority";
     public const string ClientId = "sso.client-id";
@@ -120,6 +122,8 @@ public static partial class AuditTexts
     public const string SsoTestFailed = "mislukt bij {0}: {1}";
     public const string SsoFirstSave = "eerste keer opgeslagen in het beheerportaal (beginwaarden uit de configuratie)";
     public const string SsoTurnedOffNoSecret = "aan/uit: aan → uit (geen clientgeheim meer)";
+    public const string SsoSecretWipedAddress = "clientgeheim gewist (ander adres)";
+    public const string SsoTurnedOffAddress = "aan/uit: aan → uit (ander adres)";
     public const string On = "aan";
     public const string Off = "uit";
     public const string Empty = "(leeg)";
@@ -174,6 +178,8 @@ public static partial class AuditTexts
 
         Field(AuditSsoFields.FirstSave, _ => SsoFirstSave);
         Field(AuditSsoFields.TurnedOffNoSecret, _ => SsoTurnedOffNoSecret);
+        Field(AuditSsoFields.SecretWipedAddress, _ => SsoSecretWipedAddress);
+        Field(AuditSsoFields.TurnedOffAddress, _ => SsoTurnedOffAddress);
         SsoField(AuditSsoFields.Enabled, "aan/uit", onOff: true);
         SsoField(AuditSsoFields.Authority, "adres van de aanbieder");
         SsoField(AuditSsoFields.ClientId, "client-ID");

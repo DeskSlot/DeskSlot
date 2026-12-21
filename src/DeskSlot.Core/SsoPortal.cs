@@ -164,6 +164,7 @@ public static class SsoPortalTexts
     public const string ModeInvalid = "Kies Keuzescherm of Automatisch.";
     public const string SecretMissing = "Er is nog geen clientgeheim ingevoerd. Zonder geheim kan SSO niet aan.";
     public const string SecretUnreadable = "Het opgeslagen clientgeheim is niet meer te ontsleutelen (bijvoorbeeld na het verlies van de sleutels in de map keys). Voer het opnieuw in; tot die tijd staat SSO uit. Lokaal inloggen werkt gewoon.";
+    public const string SecretWipedAddress = "Het adres van de aanbieder is gewijzigd: het opgeslagen clientgeheim is gewist. Vul het clientgeheim voor het nieuwe adres in en test de verbinding opnieuw.";
     public const string NeedsTest = "SSO kan pas aan na een geslaagde verbindingstest met dit adres van de aanbieder. Klik eerst op Verbinding testen.";
     public static string IdentityChange(int linked) => Plural.Pick(linked,
         "Let op: 1 gebruiker is gekoppeld aan de huidige sleutelclaim en aanbieder. Na deze wijziging wordt die bij de volgende aanmelding een nieuwe gebruiker; de oude rol en afspraken horen bij de oude gebruiker.",

@@ -1662,7 +1662,9 @@ const SSO_TXT = {
   fromConfiguration: "Het beheerportaal is nog leeg: de waarden hieronder komen uit de configuratie (beginwaarden). Na de eerste keer opslaan is alleen het portaal leidend.",
   connection: "Verbinding", claims: "Claims (namen zoals de aanbieder ze stuurt)", sessions: "Sessies en aanmelden",
   enabled: "SSO aan",
-  authority: "Adres van de aanbieder (uitgever)", authorityHelp: "Het adres begint met https:// en is de uitgever van de aanbieder: bij ADFS eindigt het op /adfs, bij Entra ID is het login.microsoftonline.com/<tenant-id>/v2.0. De app haalt daar /.well-known/openid-configuration op.",
+  authority: "Adres van de aanbieder (uitgever)", authorityHelp: "Het adres begint met https:// en is de uitgever van de aanbieder: bij ADFS eindigt het op /adfs, bij Entra ID is het login.microsoftonline.com/<tenant-id>/v2.0. De app haalt daar /.well-known/openid-configuration op. Een ander adres wist het opgeslagen clientgeheim en zet SSO uit, zodat het geheim nooit naar een andere server gaat.",
+  // Another address switched SSO off (after the message that the secret was wiped, if it was).
+  turnedOffAddress: "SSO staat uit. Zet het weer aan na een geslaagde verbindingstest met het nieuwe adres.",
   clientId: "Client-ID", secret: "Clientgeheim",
   secretState: { set: "✓ Clientgeheim opgeslagen (versleuteld). Typ hier alleen iets als je het wilt vervangen.", notSet: "Nog geen clientgeheim ingevuld.", unreadable: "Het opgeslagen clientgeheim is niet meer te ontsleutelen. Voer het opnieuw in.", configuration: "Het clientgeheim komt nu uit de configuratie (alleen Development). Bij opslaan wordt het versleuteld in het portaal bewaard, tenzij je een nieuw invult." },
   // Placeholder, not a value: an empty field keeps the stored secret.
@@ -1785,12 +1787,12 @@ async function saveSso(tab, confirm) {
   for (const k of fields) options[k] = d[k];
   const clientSecret = tab === "connection" ? d.clientSecret : "";
   try {
-    await api("/api/admin/sso", "PUT", { options, clientSecret, confirmIdentityChange: confirm });
+    const r = await api("/api/admin/sso", "PUT", { options, clientSecret, confirmIdentityChange: confirm });
     // loadSso() makes a new draft: the typed secret is gone after a successful save (kept in memory while it fails).
     const others = Object.keys(SSO_FIELDS).filter(x => x !== tab).flatMap(x => SSO_FIELDS[x]).map(k => [k, d[k]]);
     await loadSso();
     for (const [k, v] of others) st.ssoDraft[k] = v;
-    st.ok = SSO_TXT.saved;
+    st.ok = [r && r.message, r && r.turnedOff ? SSO_TXT.turnedOffAddress : null].filter(Boolean).join(" ") || SSO_TXT.saved;
   } catch (e) {
     if (e.status === 409 && e.data && e.data.error === "ConfirmIdentityChange") { st.ssoConfirm = { tab, message: e.data.message }; return; }
     throw e;

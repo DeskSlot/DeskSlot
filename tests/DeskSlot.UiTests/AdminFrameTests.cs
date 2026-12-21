@@ -48,6 +48,7 @@ public class AdminFrameTests : UiTest
         public bool SsoConfirm { get; set; }
         /// <summary>The PUT of TOPdesk answers as after another address with the filter on.</summary>
         public bool TopdeskAddressChanged { get; set; }
+        public bool SsoAddressChanged { get; set; }
         public List<(string Method, string Path, string Body)> Sent { get; } = new();
         public List<string> Errors { get; } = new();
     }
@@ -90,6 +91,8 @@ public class AdminFrameTests : UiTest
                     ("GET", "/api/admin/sso") => (200, Sso),
                     ("PUT", "/api/admin/sso") when fake.SsoConfirm && !(route.Request.PostData ?? "").Contains("\"confirmIdentityChange\":true") =>
                         (409, """{"error":"ConfirmIdentityChange","linkedUsers":3,"message":"Er zijn 3 gebruikers gekoppeld aan de huidige sleutelclaim."}"""),
+                    ("PUT", "/api/admin/sso") when fake.SsoAddressChanged =>
+                        (200, $$"""{"changes":"gewijzigd","secretWiped":true,"turnedOff":true,"message":"{{DeskSlot.Core.SsoPortalTexts.SecretWipedAddress}}"}"""),
                     ("PUT", "/api/admin/sso") => (200, """{"changes":"gewijzigd"}"""),
                     ("GET", "/api/admin/topdesk") => (200, Topdesk),
                     ("PUT", "/api/admin/topdesk") when fake.TopdeskAddressChanged =>
@@ -480,6 +483,25 @@ public class AdminFrameTests : UiTest
             Assert.Equal(8, (int)body["options"]!["sessionHours"]!);
             // The unsaved address is still on the screen.
             Assert.Equal("https://andere.example.nl/adfs", await p.Page.InputValueAsync("#o-authority"));
+            Assert.Empty(fake.Errors);
+        }
+        finally { await CloseAsync(p); }
+    }
+
+    [Fact]
+    public async Task Sso_another_address_says_the_secret_is_wiped_and_sso_is_off()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var fake = new Fake { SsoAddressChanged = true };
+        var p = await OpenAsync(fake);
+        try
+        {
+            await GoAsync(p.Page, "sso");
+            await p.Page.FillAsync("#o-authority", "https://andere.example.nl/adfs");
+            await p.Page.RunAndWaitForResponseAsync(() => p.Page.ClickAsync("#panel-sso-connection button[data-a=ssosave]"),
+                r => r.Url.EndsWith("/api/admin/sso") && r.Request.Method == "PUT");
+            await p.Page.WaitForSelectorAsync("[role=status]:has-text('SSO staat uit. Zet het weer aan na een geslaagde verbindingstest met het nieuwe adres.')");
+            Assert.Contains(DeskSlot.Core.SsoPortalTexts.SecretWipedAddress, await p.Page.InnerTextAsync("[role=status]:has-text('geslaagde verbindingstest met het nieuwe adres')"));
             Assert.Empty(fake.Errors);
         }
         finally { await CloseAsync(p); }

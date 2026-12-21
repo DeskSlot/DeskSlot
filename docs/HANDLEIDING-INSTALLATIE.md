@@ -1,6 +1,6 @@
 # Handleiding installatie
 
-**Stand:** 12 december 2026, versie 0.2.0. **Voor wie:** de beheerders die de app op een server zetten (AD, Exchange, server, netwerk en applicatie). **Duur:** ongeveer een halve dag, als de gegevens hieronder klaarliggen; het aanvragen van een certificaat of een firewallwijziging kan langer duren.
+**Stand:** 19 december 2026, versie 0.2.1. **Voor wie:** de beheerders die de app op een server zetten (AD, Exchange, server, netwerk en applicatie). **Duur:** ongeveer een halve dag, als de gegevens hieronder klaarliggen; het aanvragen van een certificaat of een firewallwijziging kan langer duren.
 
 **De naam van de app.** In deze handleiding heet de app **DeskSlot**. De site en de app pool in IIS heten standaard ook zo.
 
@@ -491,6 +491,7 @@ Gebruikers loggen in met SSO (OpenID Connect). De lokale beheerder blijft de noo
 3. De applicatiebeheerder vult op de pagina **SSO**, tabblad **Verbinding**, de drie gegevens in en klikt **Opslaan**; op het tabblad **Claims** de namen van de claims (die staan in de ADFS-handleiding) en weer **Opslaan**. Daarna klikt hij op het tabblad **Verbinding** op **Verbinding testen**.
    Verwacht: de stappen zijn *Gelukt*. Bij ADFS meldt de stap over PKCE alleen *Let op*; dat is normaal.
 4. Zet **SSO aan** en klik **Opslaan** op het tabblad **Verbinding**.
+   Wijzig je later het **adres van de aanbieder**, dan wist de app het opgeslagen clientgeheim en zet SSO uit (de pagina zegt dat). Voer het geheim opnieuw in, test de verbinding en zet SSO weer aan.
 5. Open in een InPrivate-venster `https://<hostnaam>/` en kies **Aanmelden met SSO**.
    Verwacht: na het aanmelden zie je de tegels.
 

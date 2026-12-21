@@ -17,7 +17,7 @@ Gebruikers boeken een tijd aan de balie van een Servicedesk; balie en beheerders
 | `/sso/login`, `/signin-oidc` | Iedereen; alleen een lokaal terugkeeradres (`OidcRules.IsLocalReturnUrl`) |
 | `/health`, `GET /api/announcement`, `GET /favicon.svg`, `POST /api/csp-report` | Iedereen, zonder aanmelding, elk met een limiet per adres |
 | `/api/dev/login`, `/dev/claims` | Alleen in Development; daarbuiten bestaan ze niet (webtest) |
-| Naar buiten | Alleen de SSO-aanbieder, Exchange (`EwsClient`, alleen Kerberos/Negotiate) en TOPdesk (`TopdeskClient`); vastgelegd in `DependencyGuardTests`, geen internet (`OfflineTests`) |
+| Naar buiten | Alleen de SSO-aanbieder, Exchange (`EwsClient`, Negotiate) en TOPdesk (`TopdeskClient`); vastgelegd in `DependencyGuardTests`, geen internet (`OfflineTests`) |
 | Op de server | De commando's in `CommandLine.cs`; de mappen `data` (met `backup` en `keys`) en `logs`, alleen voor de app-poolidentiteit, Administrators en SYSTEM (TO 14.1); het uitrolscript `tools/Deploy` |
 
 ## 3. Waar rechten worden afgedwongen
@@ -57,10 +57,10 @@ Geheimen staan alleen versleuteld in de database; de bescherming is de rechten o
 | HTML in `admin.js` en `app.js` | `esc()` voor elke waarde en `localUrl()` voor elk adres in `href` of `src`; `HtmlSinkTests` (wat in de pagina wordt geschreven) en `HtmlBuildTests` (elke `${…}` in opgebouwde HTML, drie uitzonderingen met reden); de CSP blokkeert inline script |
 | Voorbeeldweergave van een mail | Eigen adres met alleen `ContentSecurity.PreviewPolicy` (`default-src 'none'`, `sandbox`) in een `iframe` met `sandbox`; alleen voor de aanvrager. Verlopen, onbekend of van een ander: één vaste pagina met hetzelfde beleid (404), die niet zegt of het voorbeeld bestond |
 | Antwoorden van Exchange en TOPdesk | XML zonder DTD, hooguit 1 MB; JSON hooguit 1 MB en diepte 32; geen doorverwijzingen of proxy; certificaatcontrole aan |
-| Een gewijzigd adres van aanbieder, Exchange of TOPdesk | Alleen https; SSO pas aan na een geslaagde test; een ander EWS-adres zet de koppeling uit, een ander TOPdesk-adres wist het wachtwoord; Kerberos vooraf, dus geen NTLM-antwoord naar een vreemde host; auditregel |
+| Een gewijzigd adres van aanbieder, Exchange of TOPdesk | Alleen https; SSO pas aan na een geslaagde test; een ander adres van aanbieder of TOPdesk wist het geheim, een ander EWS-adres zet de koppeling uit; met *Alleen Kerberos* aan (standaard) geen NTLM naar een vreemde host; auditregel |
 | Export naar CSV en Excel | Apostrof vóór `=`, `+`, `-`, `@`, tab of regeleinde; in Excel *quote prefix* (`CsvWriter`, `XlsxWriter`) |
 | Logo | Type uit de eerste bytes (PNG, JPEG), hooguit 512 KB, een proef-PDF; geen SVG (`LogoRules`) |
-| Lokaal inloggen | PBKDF2 met grenzen vóór het rekenen, blokkade na 5, een slot per account, één melding voor alle fouten (TO 5.2) |
+| Lokaal inloggen | Eerst de IP-beperking, dan de limieten; PBKDF2 met grenzen vóór het rekenen, blokkade na 5, een slot per account, één melding voor alle fouten (TO 5.2) |
 | Noodcommando's | Vragen administratorrechten; elke wijziging een auditregel; `--set-ip-restriction` weigert "geen beperking" |
 
 ## 7. Zelf nalopen

@@ -22,7 +22,10 @@ public static class RateLimits
 
     // Groups of endpoints
     public const string Login = "login";
-    /// <summary>Login per account name (and per account name and address); checked in the login endpoint, after the name is read.</summary>
+    /// <summary>
+    /// Login per account name, per account name and address, and all addresses together; checked in the login endpoint
+    /// after the IP restriction, so an address that may not try a password uses up none of them.
+    /// </summary>
     public const string LoginAccount = "login-account";
     public const string Password = "password";
     public const string Hold = "hold";
@@ -174,11 +177,12 @@ public static class RateLimits
     /// <summary>All limits. Order = order of checking: the specific ones first, the ceiling per address of the user APIs last.</summary>
     public static readonly IReadOnlyList<LimitRule> All =
     [
+        // Before the IP restriction: an address outside it cannot read the settings without end.
         new("login-per-address", Login, LoginPerAddress, Key.Address, Sliding: true),
-        new("login-total", Login, LoginTotal, Key.All),
-        // Not on an endpoint: the login endpoint asks LoginAccountLimiter after reading the account name.
-        new("login-per-account", LoginAccount, LoginPerAccount, Key.Account, Sliding: true),
+        // Not on an endpoint: the login endpoint asks LoginAccountLimiter after the IP restriction, in this order.
         new("login-per-account-and-address", LoginAccount, LoginPerAccountAndAddress, Key.AccountAndAddress, Sliding: true),
+        new("login-per-account", LoginAccount, LoginPerAccount, Key.Account, Sliding: true),
+        new("login-total", LoginAccount, LoginTotal, Key.All),
         new("password-per-user", Password, PasswordPerUser, Key.Admin),
         new("calendar-test-per-admin", CalendarTest, CalendarTestsPerAdmin, Key.Admin),
         new("calendar-retry-per-admin", CalendarRetry, CalendarRetriesPerAdmin, Key.Admin),
@@ -322,17 +326,28 @@ public static class RateLimits
     }
 
     /// <summary>
-    /// The limits per account name. The name comes from the body of the request, so this
-    /// cannot be a partition of the endpoint limiter; the login endpoint asks it after reading the name, before the
-    /// password is checked. The name is normalised like LocalAccounts does (trimmed, lower case, at most 64 characters),
+    /// The limits per account name, and all addresses together. The name comes from the body of the request, so this
+    /// cannot be a partition of the endpoint limiter; the login endpoint asks it after the IP restriction and before
+    /// the password is checked, so an address that may not try a password never uses them up. The name is normalised like LocalAccounts does (trimmed, lower case, at most 64 characters),
     /// also for names that do not exist, so the answer reveals nothing. Idle partitions are removed by the limiter.
     /// </summary>
     public sealed class LoginAccountLimiter : IDisposable
     {
         private readonly List<(LimitRule Rule, PartitionedRateLimiter<(string Account, string Address)> Limiter)> _limiters =
             All.Where(l => l.Group == LoginAccount).Select(l => (l, PartitionedRateLimiter.Create<(string Account, string Address), string>(a =>
-                RateLimitPartition.GetSlidingWindowLimiter(l.Key == Key.AccountAndAddress ? "account-address:" + a.Account + "|" + a.Address : "account:" + a.Account,
-                    _ => new SlidingWindowRateLimiterOptions { PermitLimit = l.PerMinute, Window = Window, SegmentsPerWindow = SlidingSegments, QueueLimit = 0, AutoReplenishment = true })))).ToList();
+            {
+                var key = l.Key switch
+                {
+                    Key.AccountAndAddress => "account-address:" + a.Account + "|" + a.Address,
+                    Key.Account => "account:" + a.Account,
+                    _ => "all"
+                };
+                return l.Sliding
+                    ? RateLimitPartition.GetSlidingWindowLimiter(key, _ => new SlidingWindowRateLimiterOptions
+                        { PermitLimit = l.PerMinute, Window = Window, SegmentsPerWindow = SlidingSegments, QueueLimit = 0, AutoReplenishment = true })
+                    : RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+                        { PermitLimit = l.PerMinute, Window = Window, QueueLimit = 0, AutoReplenishment = true });
+            }))).ToList();
 
         public static string Normalise(string? name)
         {
@@ -340,24 +355,31 @@ public static class RateLimits
             return n.Length <= 64 ? n : n[..64];
         }
 
-        /// <summary>The limit that refused this attempt, or null when it may go on.</summary>
+        /// <summary>
+        /// The limit that refused this attempt, or null when it may go on. First every limit is only looked at, so an
+        /// attempt that one limit refuses uses up none of the others; only an attempt that all allow is counted.
+        /// </summary>
         public LimitRule? Refused(string? account, string address)
         {
             var key = (Normalise(account), address);
+            foreach (var (rule, limiter) in _limiters)
+                if (limiter.GetStatistics(key) is { CurrentAvailablePermits: < 1 }) return rule;
             foreach (var (rule, limiter) in _limiters)
                 using (var lease = limiter.AttemptAcquire(key))
                     if (!lease.IsAcquired) return rule;
             return null;
         }
 
-        /// <summary>Refuses a login attempt above a limit per account: 429, the summary in the log and one audit line without the name.</summary>
+        /// <summary>Refuses a login attempt above one of these limits: 429, the summary in the log and one audit line without the name.</summary>
         public static async Task<IResult?> CheckAsync(HttpContext c, string? account)
         {
             var ip = LocalAuth.ClientIp(c);
             var rule = c.RequestServices.GetRequiredService<LoginAccountLimiter>().Refused(account, ip?.ToString() ?? "-");
             if (rule is null) return null;
             c.RequestServices.GetRequiredService<RateLimitLog>().Hit(rule.Name);
-            await c.RequestServices.GetRequiredService<LocalAccounts>().LogTooManyForAccountAsync(ip, rule.Key == Key.AccountAndAddress, rule.PerMinute);
+            var accounts = c.RequestServices.GetRequiredService<LocalAccounts>();
+            if (rule.Key == Key.All) await accounts.LogTooManyAttemptsAsync(ip, allAddresses: true, rule.PerMinute);
+            else await accounts.LogTooManyForAccountAsync(ip, rule.Key == Key.AccountAndAddress, rule.PerMinute);
             c.Response.Headers.RetryAfter = ((int)Window.TotalSeconds).ToString(CultureInfo.InvariantCulture);
             return Results.Json(new { error = "TooManyRequests" }, statusCode: StatusCodes.Status429TooManyRequests);
         }

@@ -121,6 +121,80 @@ public class SharedAddressLoginTests : IClassFixture<ProductionApp>
     }
 }
 
+/// <summary>
+/// The emergency access: attempts from an address outside the IP restriction never may try a password, so they
+/// must not use up a limit that counts per account or for all addresses together.
+/// </summary>
+internal static class EmergencyAccess
+{
+    public const string Password = "Proef-wachtwoord-2026!";
+    public const string Allowed = "192.0.2.0/24";
+
+    public static async Task<HttpClient> PrepareAsync(ProductionApp app, string account)
+    {
+        Assert.True((await app.Services.GetRequiredService<PortalSettings>().SetIpRestrictionAsync(new[] { Allowed }, "test")).Ok);
+        Assert.Null((await app.Services.GetRequiredService<LocalAccounts>().CreateOrResetAsync(account, "Noodtoegang", "", Roles.Admin, Password)).Error);
+        return app.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
+    }
+
+    public static Task<HttpResponseMessage> Login(HttpClient c, string address, string username, string password = "fout-wachtwoord") =>
+        c.SendAsync(Limits.Request(HttpMethod.Post, "/api/auth/login", new { username, password }, address));
+}
+
+[Collection(WebCollection.Name)]
+public class OutsideAddressAccountLimitTests : IClassFixture<ProductionApp>
+{
+    private readonly ProductionApp _app;
+    public OutsideAddressAccountLimitTests(ProductionApp app) => _app = app;
+
+    [Fact]
+    public async Task Attempts_from_outside_the_ip_restriction_with_the_name_of_an_admin_do_not_close_his_login()
+    {
+        var c = await EmergencyAccess.PrepareAsync(_app, "nood-beheer");
+        for (var i = 0; i < RateLimits.LoginPerAccount + 5; i++)
+            Assert.Equal(HttpStatusCode.Forbidden, (await EmergencyAccess.Login(c, "198.51.100.10", "nood-beheer")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await EmergencyAccess.Login(c, "192.0.2.10", "nood-beheer", EmergencyAccess.Password)).StatusCode);
+    }
+}
+
+[Collection(WebCollection.Name)]
+public class RefusedAttemptUsesNoOtherLimitTests : IClassFixture<ProductionApp>
+{
+    private readonly ProductionApp _app;
+    public RefusedAttemptUsesNoOtherLimitTests(ProductionApp app) => _app = app;
+
+    [Fact]
+    public async Task An_attempt_refused_per_account_and_address_does_not_use_up_the_limit_per_account()
+    {
+        var c = await EmergencyAccess.PrepareAsync(_app, "nood-beheer");
+        // A name that does not exist, so the lockout after five wrong passwords plays no part.
+        for (var i = 0; i < RateLimits.LoginPerAccountAndAddress; i++)
+            Assert.Equal(HttpStatusCode.Unauthorized, (await EmergencyAccess.Login(c, "192.0.2.20", "bestaat-niet")).StatusCode);
+        for (var i = 0; i < RateLimits.LoginPerAccount - RateLimits.LoginPerAccountAndAddress; i++)
+            await Limits.AssertTooMany(await EmergencyAccess.Login(c, "192.0.2.20", "bestaat-niet"));
+        // Only ten attempts were let through, so the limit per account (twenty) still has room on another address.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await EmergencyAccess.Login(c, "192.0.2.21", "bestaat-niet")).StatusCode);
+    }
+}
+
+[Collection(WebCollection.Name)]
+public class OutsideAddressTotalLimitTests : IClassFixture<ProductionApp>
+{
+    private readonly ProductionApp _app;
+    public OutsideAddressTotalLimitTests(ProductionApp app) => _app = app;
+
+    [Fact]
+    public async Task Attempts_from_two_addresses_outside_the_ip_restriction_do_not_close_local_login_for_everyone()
+    {
+        var c = await EmergencyAccess.PrepareAsync(_app, "nood-beheer");
+        foreach (var address in new[] { "198.51.100.31", "198.51.100.32" })
+            for (var i = 0; i < RateLimits.LoginPerAddress; i++)
+                Assert.Equal(HttpStatusCode.Forbidden, (await EmergencyAccess.Login(c, address, "naam-" + i)).StatusCode);
+        Assert.True(2 * RateLimits.LoginPerAddress > RateLimits.LoginTotal, "samen meer dan de grens van alle adressen");
+        Assert.Equal(HttpStatusCode.OK, (await EmergencyAccess.Login(c, "192.0.2.40", "nood-beheer", EmergencyAccess.Password)).StatusCode);
+    }
+}
+
 [Collection(WebCollection.Name)]
 public class LoginTotalLimitTests : IClassFixture<ProductionApp>
 {
@@ -132,23 +206,21 @@ public class LoginTotalLimitTests : IClassFixture<ProductionApp>
     public async Task Above_100_login_attempts_per_minute_from_all_addresses_together_gives_429()
     {
         var client = _app.CreateClient();
-        // Invalid JSON: refused by the endpoint (400) without a password check, but counted by the limit, which
-        // comes first. Ten addresses of ten attempts each stay within the limit per address.
-        HttpRequestMessage Attempt(string address)
-        {
-            var r = Limits.Request(HttpMethod.Post, "/api/auth/login", address: address);
-            r.Content = new StringContent("geen json", Encoding.UTF8, "application/json");
-            return r;
-        }
+        // Without an IP restriction every address may try. Ten addresses of ten attempts, each with its own name,
+        // stay within the limits per address and per account; together they reach the limit of all addresses.
+        HttpRequestMessage Attempt(string address, string name) =>
+            Limits.Request(HttpMethod.Post, "/api/auth/login", new { username = name, password = "fout-wachtwoord" }, address);
         for (var a = 0; a < RateLimits.LoginTotal / 10; a++)
             for (var i = 0; i < 10; i++)
-                Assert.Equal(HttpStatusCode.BadRequest, (await client.SendAsync(Attempt($"192.0.2.{100 + a}"))).StatusCode);
+                Assert.Equal(HttpStatusCode.Unauthorized, (await client.SendAsync(Attempt($"192.0.2.{100 + a}", $"naam-{a}-{i}"))).StatusCode);
 
-        await Limits.AssertTooMany(await client.SendAsync(Attempt("192.0.2.200")));
-        var line = Assert.Single(await Limits.AuditAsync(_app, AuditTexts.TooManyAttemptsText));
-        Assert.Contains("adres 192.0.2.200", line.Details);
-        Assert.Contains("van alle adressen samen", line.Details);
+        await Limits.AssertTooMany(await client.SendAsync(Attempt("192.0.2.200", "nog-een-naam")));
         Assert.Contains("Limiet login-total geraakt", Assert.Single(_app.Logs.Messages(Limits.Category)));
+        // The hundred wrong attempts without an account already fill the lines per minute for such attempts, so the
+        // audit log grows no faster than that limit (its text is checked in LocalAccountsTests).
+        var factory = _app.Services.GetRequiredService<IDbContextFactory<AppDbContext>>();
+        await using var db = await factory.CreateDbContextAsync();
+        Assert.True(await db.AuditLog.CountAsync(a => a.Action.StartsWith("login.")) <= LocalAccounts.UnauthenticatedLinesPerMinute + 2);
     }
 }
 
@@ -287,7 +359,11 @@ public class RateLimitValuesTests
         Assert.Equal(100, PerMinute("login-total"));
         Assert.Equal(20, PerMinute("login-per-account"));
         Assert.Equal(10, PerMinute("login-per-account-and-address"));
-        Assert.True(RateLimits.All.Where(l => l.Group == RateLimits.LoginAccount).All(l => l.Sliding));
+        // After the IP restriction, in this order: per account and address, per account, all addresses together.
+        Assert.Equal(["login-per-account-and-address", "login-per-account", "login-total"],
+            RateLimits.All.Where(l => l.Group == RateLimits.LoginAccount).Select(l => l.Name).ToArray());
+        Assert.Equal(["login-per-address"], RateLimits.All.Where(l => l.Group == RateLimits.Login).Select(l => l.Name).ToArray());
+        Assert.True(RateLimits.All.Where(l => l.Key is RateLimits.Key.Account or RateLimits.Key.AccountAndAddress).All(l => l.Sliding));
         Assert.Equal(5, PerMinute("password-per-user"));
         Assert.Equal(30, PerMinute("hold-per-user"));
         Assert.Equal(10, PerMinute("booking-per-user"));

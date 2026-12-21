@@ -625,9 +625,8 @@ var auth = app.MapGroup("/api/auth");
 
 auth.MapPost("/login", async (LoginRequest req, HttpContext c, LocalAccounts la, PortalSettings ps, TimeProvider time) =>
 {
-    // Per account name (and per name and address), so one person cannot close local login for everyone.
-    if (await RateLimits.LoginAccountLimiter.CheckAsync(c, req.Username) is { } tooMany) return tooMany;
-    // Always the current settings from the database (no restart needed after a change).
+    // First the IP restriction, always from the current settings (no restart needed after a change). An address
+    // outside it may never try a password, so it must not use up a limit that counts per account or for everyone.
     var ip = LocalAuth.ClientIp(c);
     var refused = await ps.CheckLocalLoginAsync(ip);
     if (refused != null)
@@ -635,6 +634,8 @@ auth.MapPost("/login", async (LoginRequest req, HttpContext c, LocalAccounts la,
         await la.LogRefusedAsync(req.Username ?? "", refused, ip);
         return Results.Json(new { error = refused }, statusCode: 403);
     }
+    // Then per account name, per name and address, and all addresses together, so one person cannot close local login for everyone.
+    if (await RateLimits.LoginAccountLimiter.CheckAsync(c, req.Username) is { } tooMany) return tooMany;
     var (user, error) = await la.LoginAsync(req.Username ?? "", req.Password ?? "");
     if (user is null) return Results.Json(new { error }, statusCode: 401);
     await c.SignInAsync(LocalAuth.Scheme, LocalAuth.ToPrincipal(user, time.GetUtcNow().UtcDateTime));

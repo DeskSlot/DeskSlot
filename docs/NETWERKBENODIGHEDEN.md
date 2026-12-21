@@ -1,6 +1,6 @@
 # Netwerkbenodigheden
 
-**Stand:** 18 december 2026, versie 0.2.0. **Voor wie:** het netwerk- en firewallteam. **Duur:** lezen en invullen ongeveer een half uur.
+**Stand:** 18 december 2026, versie 0.2.1. **Voor wie:** het netwerk- en firewallteam. **Duur:** lezen en invullen ongeveer een half uur.
 
 **De naam van de app.** In dit document heet de app **DeskSlot**.
 

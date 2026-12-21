@@ -4,7 +4,7 @@
     <!-- The version of the app: semantic MAJOR.MINOR.PATCH, 0.x.y until the app is in use. The only place;
          Publish-DeskSlot.ps1, New-Release.ps1 and the tab Instellingen read it from here or from the built files.
          Raise it only for a release: Claude Code proposes the number, the user decides. -->
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <TargetFramework>net10.0</TargetFramework>
     <!-- Exact EF Core version, used by DeskSlot.Data. Change it on purpose only (see docs/ONDERHOUD-EN-BEVEILIGING.md). -->
     <EfCoreVersion>10.0.16</EfCoreVersion>

@@ -29,7 +29,8 @@ public static class SsoSettingsApi
                 return Results.Json(new { error = "ConfirmIdentityChange", linkedUsers = r.LinkedUsers, message = SsoPortalTexts.IdentityChange(r.LinkedUsers) }, statusCode: 409);
             if (!r.Ok) return Results.BadRequest(new { errors = r.Errors });
             await sso.ReloadAsync();   // works at once, without a restart
-            return Results.Ok(new { changes = r.Changes, sso = await StateAsync(c, sso, settings) });
+            return Results.Ok(new { changes = r.Changes, secretWiped = r.SecretWiped, turnedOff = r.TurnedOff,
+                message = r.SecretWiped ? SsoPortalTexts.SecretWipedAddress : null, sso = await StateAsync(c, sso, settings) });
         });
 
         // "Geheim wissen": the stored secret goes; SSO goes off when it was on (without a secret it cannot be on).

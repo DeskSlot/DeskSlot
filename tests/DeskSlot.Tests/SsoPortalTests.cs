@@ -207,6 +207,102 @@ public class SsoPortalTests
         Assert.Contains(db.AuditLog.AsNoTracking().ToList(), a => a.Action == AuditKeys.SsoIdentityChanged && a.Text() == "1 gekoppelde gebruikers; bevestigd");
     }
 
+    // ---------------- another address of the provider ----------------
+
+    private const string OtherAuthority = "https://andere-aanbieder.voorbeeld.nl/adfs";
+
+    /// <summary>
+    /// SSO on with the secret. With <paramref name="otherTested"/> the last successful test is of the other address
+    /// (only one test is kept), so only the new rule can switch SSO off at the other address.
+    /// </summary>
+    private static async Task<SsoSettings> OnWithSecretAsync(TestEnv e, bool otherTested = false)
+    {
+        var store = Store(e);
+        await Tested(store);
+        Assert.True((await store.SaveAsync(Valid(), Secret, "beheer", false, new SsoPortalOptions(), null)).Ok);
+        if (otherTested) await store.RecordTestAsync(OtherAuthority, true, AuditEvents.SsoTestOk(OtherAuthority), "beheer");
+        return store;
+    }
+
+    private static SsoPortalOptions With(Action<SsoPortalOptions> change) { var o = Valid(); change(o); return o; }
+
+    [Fact]
+    public async Task Another_address_wipes_the_stored_secret_and_switches_sso_off()
+    {
+        using var e = new TestEnv();
+        var store = await OnWithSecretAsync(e, otherTested: true);
+        var r = await store.SaveAsync(With(o => o.Authority = OtherAuthority), null, "beheer", false, new SsoPortalOptions(), null);
+        Assert.True(r.Ok);
+        Assert.True(r.SecretWiped);
+        Assert.True(r.TurnedOff);
+        var state = (await store.GetAsync())!;
+        Assert.Equal(SsoSecretStatus.NotSet, state.Secret);
+        Assert.False(state.Options.Enabled);
+        Assert.Equal(OtherAuthority, state.Options.Authority);
+        using var db = e.Factory.CreateDbContext();
+        Assert.Null(db.Settings.AsNoTracking().FirstOrDefault(s => s.Key == SsoSettings.SecretKey));
+        var line = db.AuditLog.AsNoTracking().ToList().Last(a => a.Action == AuditKeys.SsoSettingsChanged).Text();
+        Assert.Contains(AuditTexts.SsoSecretWipedAddress, line);
+        Assert.Contains(AuditTexts.SsoTurnedOffAddress, line);
+        Assert.DoesNotContain(Secret, line);
+    }
+
+    [Fact]
+    public async Task Another_address_with_a_new_secret_keeps_the_new_secret_and_is_on_only_after_a_test_of_the_new_address()
+    {
+        using var e = new TestEnv();
+        var store = await OnWithSecretAsync(e);
+        const string newSecret = "verzonnen-nieuw-geheim-voor-de-test-456";
+        // Without a test of the new address: refused, nothing changes (the old secret and address stay).
+        Assert.Contains(SsoPortalTexts.NeedsTest, (await store.SaveAsync(With(o => o.Authority = OtherAuthority), newSecret, "beheer", false, new SsoPortalOptions(), null)).Errors);
+        Assert.Equal((Authority, Secret), ((await store.GetAsync())!.Options.Authority, (await store.GetAsync())!.SecretValue));
+        // Saved off: the new secret is kept.
+        var r = await store.SaveAsync(With(o => { o.Authority = OtherAuthority; o.Enabled = false; }), newSecret, "beheer", false, new SsoPortalOptions(), null);
+        Assert.True(r.Ok);
+        Assert.False(r.SecretWiped);
+        var state = (await store.GetAsync())!;
+        Assert.Equal((SsoSecretStatus.Set, newSecret), (state.Secret, state.SecretValue));
+        Assert.False(state.Options.Enabled);
+        // After a successful test of the new address it can be switched on.
+        await store.RecordTestAsync(OtherAuthority, true, AuditEvents.SsoTestOk(OtherAuthority), "beheer");
+        Assert.True((await store.SaveAsync(With(o => o.Authority = OtherAuthority), null, "beheer", false, new SsoPortalOptions(), null)).Ok);
+        Assert.True((await store.GetAsync())!.Options.Enabled);
+    }
+
+    [Theory]
+    [InlineData("https://IDP.voorbeeld.nl/ADFS")]
+    [InlineData("https://idp.voorbeeld.nl/adfs/")]
+    public async Task Only_case_or_a_final_slash_is_not_another_address(string authority)
+    {
+        using var e = new TestEnv();
+        var store = await OnWithSecretAsync(e);
+        Assert.True((await store.SaveAsync(With(o => o.Authority = authority), null, "beheer", false, new SsoPortalOptions(), null)).Ok);
+        var state = (await store.GetAsync())!;
+        Assert.Equal((SsoSecretStatus.Set, Secret), (state.Secret, state.SecretValue));
+        Assert.True(state.Options.Enabled);
+    }
+
+    [Fact]
+    public async Task Another_client_id_or_claim_keeps_the_secret()
+    {
+        using var e = new TestEnv();
+        var store = await OnWithSecretAsync(e);
+        Assert.True((await store.SaveAsync(With(o => { o.ClientId = "ander-client-id"; o.ClaimEmail = "mail"; }), null, "beheer", false, new SsoPortalOptions(), null)).Ok);
+        var state = (await store.GetAsync())!;
+        Assert.Equal((SsoSecretStatus.Set, Secret), (state.Secret, state.SecretValue));
+        Assert.True(state.Options.Enabled);
+    }
+
+    [Fact]
+    public async Task The_first_save_after_the_initial_values_from_the_configuration_wipes_nothing()
+    {
+        using var e = new TestEnv();
+        var store = Store(e);
+        var initial = With(o => o.Authority = OtherAuthority);
+        Assert.True((await store.SaveAsync(Valid(enabled: false), null, "beheer", false, initial, Secret)).Ok);
+        Assert.Equal((SsoSecretStatus.Set, Secret), ((await store.GetAsync())!.Secret, (await store.GetAsync())!.SecretValue));
+    }
+
     // ---------------- connection test ----------------
 
     private sealed class Answer(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler

@@ -1,6 +1,6 @@
 # Handleiding functioneel beheer
 
-**Stand:** 9 december 2026, versie 0.2.0. **Voor wie:** de functioneel beheerder die de app na de overdracht dagelijks beheert. **Duur:** ongeveer een uur lezen; daarna gebruik je hem als naslag.
+**Stand:** 9 december 2026, versie 0.2.1. **Voor wie:** de functioneel beheerder die de app na de overdracht dagelijks beheert. **Duur:** ongeveer een uur lezen; daarna gebruik je hem als naslag.
 
 **De naam van de app.** In deze handleiding heet de app DeskSlot. Je organisatie kan een andere naam gebruiken.
 
